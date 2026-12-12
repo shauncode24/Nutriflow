@@ -10,6 +10,8 @@ function Input(props) {
             type={props.type}
             className="input-field"
             placeholder={props.place}
+            aria-label={props.inputLabel}
+            autoComplete={props.autoComplete}
             onChange={props.functionValue}
           ></input>
         </div>

@@ -3,9 +3,6 @@ import { z } from "zod";
 // Largest value of a Postgres integer column.
 const MAX_ID = 2147483647;
 const id = z.coerce.number().int().positive().max(MAX_ID);
-// Unsaved food items use Date.now() as their ID, which is larger than a Postgres integer.
-const itemId = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
-
 const text = (max) => z.string().trim().min(1).max(max);
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const day = z.enum(DAYS);
@@ -46,18 +43,26 @@ export const credentials = {
   }),
 };
 
-export const addFood = z.object({
-  food: text(200),
-  time: mealType,
-  index: id.nullish(),
-  quantity: z.coerce.number().positive().max(100000),
-  unit: text(50),
-  qtychange: itemId.nullish(),
-});
-export const deleteFood = z.object({ id: itemId, index: id.nullish() });
+export const foodSearch = z.object({ q: z.string().max(80).default("") });
+export const foodResolve = z.object({ text: text(80) });
+export const foodParams = z.object({ foodId: id });
 
-export const savePlan = z.object({ planName: text(200), selectedPlanId: id.nullish() });
-export const deletePlan = z.object({ index: id });
+const planItem = z.object({
+  id: id.nullish(),
+  foodId: id.nullish(),
+  mealType,
+  // The column holds two decimal places.
+  quantity: z.coerce
+    .number("Enter a quantity.")
+    .min(0.01, "Quantity must be more than 0.")
+    .max(10000, "Quantity is too large.")
+    .transform((value) => Math.round(value * 100) / 100),
+  unit: text(50),
+});
+export const plan = z.object({
+  name: z.string().trim().min(1, "Enter a plan name.").max(200, "Plan name is too long."),
+  items: z.array(planItem).min(1, "Add at least one food.").max(200, "A plan can hold 200 foods."),
+});
 export const planParams = z.object({ planId: id });
 
 export const exerciseQuery = z.object({ muscle: z.enum(BODY_PARTS) });
@@ -79,12 +84,24 @@ const exercise = z.object({
     .nullish(),
 });
 
-export const workout = z.object({
-  workoutName: text(100),
-  selectedDays: z.array(day).max(7).default([]),
-  selectedMuscles: z.partialRecord(day, z.array(text(50)).max(20)).default({}),
-  workoutList: z.partialRecord(day, z.array(exercise).max(50)).default({}),
-});
+export const workout = z
+  .object({
+    workoutName: z.string().trim().min(1, "Enter a workout name.").max(100, "Workout name is too long."),
+    selectedDays: z.array(day).min(1, "Select at least one day.").max(7),
+    selectedMuscles: z.partialRecord(day, z.array(text(50)).max(20)).default({}),
+    workoutList: z.partialRecord(day, z.array(exercise).max(50)).default({}),
+  })
+  .superRefine(({ selectedDays, selectedMuscles, workoutList }, context) => {
+    const reject = (message) => context.addIssue({ code: "custom", message });
+    for (const name of selectedDays) {
+      const muscles = selectedMuscles[name] ?? [];
+      if (muscles.length === 0) return reject(`Add a body part to ${name}, or unselect the day.`);
+      for (const muscle of muscles) {
+        const used = (workoutList[name] ?? []).some((e) => e.target === muscle || (e.part || e.bodyPart) === muscle);
+        if (!used) return reject(`Add an exercise for ${muscle} on ${name}, or remove it.`);
+      }
+    }
+  });
 
 export const sessionParams = z.object({ session_id: id });
 export const sessionQuery = z.object({
@@ -101,7 +118,7 @@ const loggedSet = z.object({
 
 export const workoutLogs = z.object({
   session_id: id,
-  date: date.optional(),
+  date,
   dayName: day,
   // muscle -> exercise ID -> set number
   logs: z.record(text(50), z.record(numberKey, z.record(numberKey, loggedSet))).default({}),

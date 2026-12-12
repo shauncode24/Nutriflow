@@ -3,7 +3,7 @@ import SelectMuscle from "../components/workout/SelectMuscle";
 import Exercise from "../components/workout/Exercise";
 import AddedDay from "../components/workout/AddedDay";
 import DisplayWorkouts from "../components/workout/DisplayWorkouts";
-import { Link } from "react-router-dom";
+import Sidebar from "../components/ui/Sidebar";
 import { useWorkout } from "../hooks/useWorkout";
 
 function Workout() {
@@ -12,30 +12,31 @@ function Workout() {
     selectedDays,
     workoutName, setWorkoutName,
     selectedMuscles,
-    fetchedExercises,
+    editing,
     workoutPlans,
-    selectedSession,
-    sessionId,
-    status,
+    fetched,
+    error,
+    success,
+    saving,
     selectedExerciseDay, setSelectedExerciseDay,
     selectedExerciseMuscle, setSelectedExerciseMuscle,
+    openNew,
+    close,
+    handleViewWorkout,
+    handleSave,
+    handleDeleteWorkout,
+    handleDayToggle,
     handleAddMuscle,
     handleRemoveMuscle,
     handleAddExercise,
-    handleUpdatedExercise,
+    handleUpdateExercise,
     handleDeleteExercise,
-    handleViewWorkout,
-    handleSaveWorkout,
-    handleUpdateWorkout,
-    handleDeleteWorkout,
-    makePlannerVisible,
-    handleDayToggle,
   } = useWorkout();
 
   return (
     <>
       <div className="default workout-body">
-        <div className="default page-header"></div>
+        <Sidebar />
 
         <div className="default workout-header">
           <div className="default workout-header-top">
@@ -48,14 +49,17 @@ function Workout() {
               My Workout Plans
             </div>
             <div className="default workout-header-bottom-right">
-              <button type="submit" onClick={() => makePlannerVisible()}>
-                {!selectedSession ? "Add A New Plan" : "Close Planner"}
+              <button type="button" onClick={editing ? close : openNew}>
+                {editing ? "Close Planner" : "Add A New Plan"}
               </button>
             </div>
           </div>
         </div>
 
-        {!selectedSession && (
+        {success && <div className="success-text">{success}</div>}
+        {!editing && error && <div className="error-text">{error}</div>}
+
+        {!editing && (
           <div className="default display-workouts-body">
             {workoutPlans.map((session) => (
               <DisplayWorkouts
@@ -69,8 +73,8 @@ function Workout() {
           </div>
         )}
 
-        {selectedSession && (
-          <div className="default workout-main">
+        {editing && (
+          <form className="default workout-main" onSubmit={(e) => { e.preventDefault(); handleSave(); }} noValidate>
             <div className="default header-div">
               <div className="default header">Workout Planner</div>
               <div className="default subheading">
@@ -84,6 +88,8 @@ function Workout() {
                 <input
                   type="text"
                   value={workoutName}
+                  aria-label="Workout name"
+                  maxLength={100}
                   onChange={(e) => setWorkoutName(e.target.value)}
                 />
               </div>
@@ -101,14 +107,17 @@ function Workout() {
                   "Saturday",
                   "Sunday",
                 ].map((day) => (
-                  <div
+                  <button
+                    type="button"
+                    aria-pressed={selectedDays.includes(day)}
                     key={day}
+                    style={{ font: "inherit" }}
                     className={`default day ${selectedDays.includes(day) ? "selected" : ""
                       }`}
                     onClick={() => handleDayToggle(day)}
                   >
                     {day}
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -119,10 +128,10 @@ function Workout() {
                   Assign Body Parts
                 </div>
                 <div className="default muscles-body">
-                  {selectedDays.map((day, idx) => (
+                  {selectedDays.map((day) => (
                     <SelectMuscle
                       day={day}
-                      key={idx}
+                      key={day}
                       muscle={selectedMuscles[day] || ""}
                       onAddMuscle={handleAddMuscle}
                       onRemoveMuscle={handleRemoveMuscle}
@@ -146,7 +155,7 @@ function Workout() {
                       setSelectedExerciseMuscle("");
                     }}
                   >
-                    <option value="" disabled selected>
+                    <option value="" disabled>
                       Select Day
                     </option>
                     {selectedDays.map((day) => (
@@ -164,7 +173,7 @@ function Workout() {
                     onChange={(e) => setSelectedExerciseMuscle(e.target.value)}
                     disabled={!selectedExerciseDay}
                   >
-                    <option value="" disabled selected>
+                    <option value="" disabled>
                       Select an option
                     </option>
                     {(selectedMuscles[selectedExerciseDay] || []).map(
@@ -179,16 +188,15 @@ function Workout() {
                 <div className="default exercises-subtitle">
                   {selectedExerciseMuscle} Workouts
                 </div>
+                {fetched.loading && <div className="info-text">Loading exercises…</div>}
+                {fetched.error && <div className="error-text">{fetched.error}</div>}
                 <div className="default exercises-body">
-                  {fetchedExercises.map((ex, idx) => (
+                  {fetched.exercises.map((ex) => (
                     <Exercise
-                      key={idx}
+                      key={ex.id}
                       exercise={ex.name}
                       desc={ex.description}
-                      img={
-                        ex.gifUrl ||
-                        "https://media.istockphoto.com/id/1409329028/vector/no-picture-available-placeholder-thumbnail-icon-illustration-design.jpg?s=612x612&w=0&k=20&c=_zOuJu755g2eEUioiOUdz_mHKJQJn-tDgIAhQzyeKUQ="
-                      }
+                      img={ex.gifUrl}
                       onAdd={() => handleAddExercise(selectedExerciseDay, ex)}
                     />
                   ))}
@@ -196,60 +204,36 @@ function Workout() {
               </div>
             )}
 
-            {Object.values(workoutList).some(
-              (dayArray) => dayArray.length > 0
-            ) && (
-                <div className="default output-div">
-                  <div className="default output-title">Your Workout Plan</div>
-                  <div className="default output-body">
-                    {selectedDays.map((day, idx) => (
-                      <AddedDay
-                        key={idx}
-                        day={day}
-                        selectedMuscle={selectedMuscles[day] || []}
-                        exercises={workoutList[day] || []}
-                        onDelete={handleDeleteExercise}
-                        onUpdate={(exerciseName, updatedData) =>
-                          handleUpdatedExercise(day, exerciseName, updatedData)
-                        }
-                      />
-                    ))}
-                  </div>
+            {Object.values(workoutList).some((dayArray) => dayArray.length > 0) && (
+              <div className="default output-div">
+                <div className="default output-title">Your Workout Plan</div>
+                <div className="default output-body">
+                  {selectedDays.map((day) => (
+                    <AddedDay
+                      key={day}
+                      day={day}
+                      selectedMuscle={selectedMuscles[day] || []}
+                      exercises={workoutList[day] || []}
+                      onDelete={handleDeleteExercise}
+                      onUpdate={handleUpdateExercise}
+                    />
+                  ))}
                 </div>
-              )}
+              </div>
+            )}
+
+            {error && <div className="error-text">{error}</div>}
 
             <div className="default footer-div">
-              {!status ? (
-                <button
-                  className={
-                    Object.values(workoutList).some((day) =>
-                      day.some((exercise) => exercise.sets > 0)
-                    ) && workoutName
-                      ? "footer-button has-sets"
-                      : "footer-button no-workouts"
-                  }
-                  type="button"
-                  onClick={handleSaveWorkout}
-                >
-                  Add
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleUpdateWorkout(sessionId)}
-                  className={
-                    Object.values(workoutList).some((day) =>
-                      day.some((exercise) => exercise.sets > 0)
-                    ) && workoutName
-                      ? "footer-button has-sets"
-                      : "footer-button no-workouts"
-                  }
-                >
-                  Update
-                </button>
-              )}
+              <button
+                type="submit"
+                className={workoutName && selectedDays.length ? "footer-button has-sets" : "footer-button no-workouts"}
+                disabled={saving}
+              >
+                {saving ? "Saving…" : editing.id ? "Update" : "Add"}
+              </button>
             </div>
-          </div>
+          </form>
         )}
       </div>
     </>

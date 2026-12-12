@@ -23,3 +23,16 @@ export async function signUp(username) {
   const call = (method) => (path) => request(app)[method](`/api${path}`).set("Cookie", cookie);
   return { cookie, get: call("get"), post: call("post"), put: call("put"), delete: call("delete") };
 }
+
+// A food with a 150 g serving, for tests that build plans.
+export async function addTestFood(name, { kcal = 100, unit = "bowl", grams = 150, estimated = false } = {}) {
+  const per = (value) => (value * grams) / 100;
+  const alias = name.toLowerCase();
+  const { rows } = await pool.query(
+    `INSERT INTO foods (code, name, source, aliases, search_text, kcal_100g, protein_100g, carbs_100g, fat_100g,
+       serving_unit, serving_grams, serving_kcal, serving_protein, serving_carbs, serving_fat, is_estimated)
+     VALUES ($1, $2, 'INDB', $3, $1, $4, 4, 15, 2, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+    [alias, name, [alias], kcal, unit, grams, per(kcal), per(4), per(15), per(2), estimated]
+  );
+  return rows[0].id;
+}

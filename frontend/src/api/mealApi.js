@@ -1,25 +1,13 @@
 import client from "./client";
 
-export const addMeal = async ({ calories, proteins, carbs, fats, selectedPlanId, planName }) => {
-  const res = await client.post(
-    `/addMeal`,
-    { calories, proteins, carbs, fats, selectedPlanId, planName }
-  );
-  return res.data;
-};
+export const fetchPlans = async () => (await client.get("/plans")).data;
 
-export const fetchPlans = async () => {
-  const res = await client.get(`/plans`);
-  return res.data;
-};
+export const fetchPlan = async (planId) => (await client.get(`/plans/${planId}`)).data;
 
-export const fetchPlan = async (planId) => {
-  const res = await client.get(`/getplan/${planId}`);
-  return res.data;
-};
+export const createPlan = async (plan) => (await client.post("/plans", plan)).data;
 
-export const deletePlan = async (index) => {
-  await client.delete(`/deleteplan`, {
-    data: { index },
-  });
+export const updatePlan = async (planId, plan) => (await client.put(`/plans/${planId}`, plan)).data;
+
+export const deletePlan = async (planId) => {
+  await client.delete(`/plans/${planId}`);
 };

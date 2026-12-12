@@ -2,7 +2,7 @@ const VALID_MEAL_TYPES = ["breakfast", "lunch", "dinner", "snack"];
 
 const capitalize = (str) => str.charAt(0).toUpperCase() + str.slice(1);
 
-export const buildChartData = (receviedFoods) => {
+export const buildChartData = (receivedFoods) => {
   const pieData = [
     { name: "Proteins", value: 0 },
     { name: "Carbs", value: 0 },
@@ -13,7 +13,7 @@ export const buildChartData = (receviedFoods) => {
   const barMacrosData = [];
 
   VALID_MEAL_TYPES.forEach((mealType) => {
-    const items = receviedFoods[capitalize(mealType)];
+    const items = receivedFoods[capitalize(mealType)];
     if (!Array.isArray(items)) return;
 
     let totalCalories = 0;

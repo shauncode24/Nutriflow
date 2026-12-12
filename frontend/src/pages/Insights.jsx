@@ -12,32 +12,60 @@ import {
 } from "recharts";
 import { ResponsiveContainer } from "recharts";
 import DailyAnalysis from "../components/insights/DailyAnalysis";
-import { useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { fetchInsights } from "../api/insightApi";
+import { errorMessage } from "../api/client";
+import Sidebar from "../components/ui/Sidebar";
 import { buildChartData, getColor } from "../hooks/useInsights";
 
 const COLORS = ["#8884d8", "#82ca9d", "#ffc658"];
 
 function Insights() {
-  const location = useLocation();
-  const insights = location.state?.insights;
-  const receviedFoods = location.state?.foods;
-  const planDetails = location.state?.planDetails;
+  const { planId } = useParams();
+  const [state, setState] = useState({ data: null, error: "" });
 
-  if (!insights) {
-    console.log("NO");
-    return <div>Loading...</div>;
+  const load = useCallback(() => {
+    setState({ data: null, error: "" });
+    fetchInsights(planId)
+      .then((data) => setState({ data, error: "" }))
+      .catch((err) => setState({ data: null, error: errorMessage(err, "Could not load the insights.") }));
+  }, [planId]);
+
+  useEffect(load, [load]);
+
+  if (!state.data) {
+    return (
+      <>
+        <Sidebar />
+        <div className="page-message">
+          {state.error ? (
+            <>
+              <p className="error-text">{state.error}</p>
+              <button type="button" className="link-button" onClick={load}>
+                Try again
+              </button>
+            </>
+          ) : (
+            <p>Analysing your plan. This can take up to a minute…</p>
+          )}
+          <p>
+            <Link to="/dietplan">Back to your plans</Link>
+          </p>
+        </div>
+      </>
+    );
   }
 
-  const insightsObject = JSON.parse(insights);
-  console.log("this is what insights has", insightsObject);
-  console.log("this is plans foods: ", receviedFoods);
-  console.log("plan details: ", planDetails.plan_name);
-
+  const { plan: planDetails, insights: insightsObject } = state.data;
+  const receviedFoods = Object.fromEntries(
+    ["Breakfast", "Lunch", "Dinner", "Snack"].map((meal) => [meal, planDetails.items.filter((i) => i.mealType === meal)])
+  );
   const { pieData, barCaloriesData, barMacrosData } = buildChartData(receviedFoods);
-  console.log("Pie Data: ", pieData);
 
   return (
     <>
+      <Sidebar />
       <div className="insights-body">
         <div className="header-div">
           <div className="title">NutriAnalyzer</div>
@@ -45,7 +73,7 @@ function Insights() {
         </div>
 
         <div className="plan-details">
-          <div className="plan-name">{planDetails.plan_name}</div>
+          <div className="plan-name">{planDetails.name}</div>
           <div className="plan-status">
             <div
               className="colordiv"

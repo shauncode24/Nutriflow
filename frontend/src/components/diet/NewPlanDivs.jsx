@@ -1,149 +1,195 @@
 import { useState } from "react";
+import FoodSearch from "./FoodSearch";
+import { itemNutrients } from "../../hooks/usePlanEditor";
+import { reportFood, resolveFood } from "../../api/foodApi";
+import { errorMessage } from "../../api/client";
 
-function NewPlanDivs(props) {
-  const [quantity, setQuantity] = useState("1");
-  const [unit, setUnit] = useState("g");
+const EMPTY = { text: "", food: null, quantity: "1", unit: "g", editing: null };
+const round = (value) => Math.round(value * 100) / 100;
 
-  const commonUnits = [
-    "g",
-    "ml",
-    "cups",
-    "slices",
-    "tablespoons",
-    "teaspoons",
-    "pieces",
-  ];
+// What to offer first for a food: one serving, or 100 g where no serving is known.
+const defaultAmount = (food) =>
+  food.servingUnit ? { quantity: "1", unit: food.servingUnit } : { quantity: "100", unit: "g" };
 
-  // FIX: Was <form onSubmit> which can cause page reloads.
-  // Now uses a plain div with onClick handlers on buttons.
-  const handleSubmit = async () => {
-    if (!props.food || props.food.trim() === "") return;
-    props.onSubmit(quantity, unit);
-    props.setFood("");
-    setQuantity("1");
-    setUnit("g");
+function NewPlanDivs({ title, mealType, image, items, onAdd, onReplace, onRemove }) {
+  const [form, setForm] = useState(EMPTY);
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState("");
+  const [reported, setReported] = useState([]);
+
+  const { food, editing } = form;
+  // An older saved item has no food to search again; its quantity can still change.
+  const unlinked = editing && !editing.foodId && form.text === editing.name;
+  const units = food ? ["g", ...(food.servingUnit ? [food.servingUnit] : [])] : [form.unit];
+
+  const update = (changes) => {
+    setError("");
+    setForm((current) => ({ ...current, ...changes }));
   };
 
-  // FIX: item.index is the food id — was correct, but also pre-fill food name
-  const handleEditClick = (item) => {
-    setQuantity(item.quantity || "1");
-    setUnit(item.unit || "g");
-    props.setFood(item.food);
-    if (props.onEdit) props.onEdit(item.index);
+  const pick = (chosen) => update({ food: chosen, text: chosen.name, ...defaultAmount(chosen) });
+
+  const changeUnit = (unit) => {
+    const quantity = Number(form.quantity);
+    const grams = food?.servingGrams;
+    let next = form.quantity;
+    if (grams && quantity > 0 && unit !== form.unit) {
+      next = String(unit === "g" ? Math.round(quantity * grams) : round(quantity / grams));
+    }
+    update({ unit, quantity: next });
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const text = form.text.trim();
+    if (!text || searching) return;
+
+    if (!food && !unlinked) {
+      setSearching(true);
+      setError("");
+      try {
+        const found = await resolveFood(text);
+        // Shown for confirmation; the next Add puts it in the plan.
+        setForm((current) =>
+          current.text.trim() === text ? { ...current, food: found, text: found.name, ...defaultAmount(found) } : current
+        );
+      } catch (err) {
+        setError(errorMessage(err, "We couldn't find that food. Check the spelling or try another name."));
+      } finally {
+        setSearching(false);
+      }
+      return;
+    }
+
+    const quantity = round(Number(form.quantity));
+    if (!(quantity > 0) || quantity > 10000) return setError("Enter a quantity between 0.01 and 10000.");
+
+    const item = {
+      mealType,
+      quantity,
+      unit: form.unit,
+      food,
+      foodId: food?.id ?? null,
+      name: food?.name ?? editing.name,
+    };
+    if (editing) onReplace(editing.key, item);
+    else onAdd(item);
+    setForm(EMPTY);
+  };
+
+  const edit = (item) =>
+    update({ text: item.name, food: item.food, quantity: String(item.quantity), unit: item.unit, editing: item });
+
+  const report = async (foodId) => {
+    try {
+      await reportFood(foodId);
+      setReported((list) => [...list, foodId]);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   };
 
   return (
-    <>
-      <div className="plan-default plan-divisions">
-        <div className="plan-default plan-upper">
-          <div className="plan-default plan-divisions-image">
-            <img src={props.image} height="100%" width="100%" alt={props.title} />
-          </div>
-          <div className="plan-default plan-divisions-title">{props.title}</div>
+    <div className="plan-default plan-divisions">
+      <div className="plan-default plan-upper">
+        <div className="plan-default plan-divisions-image">
+          <img src={image} height="100%" width="100%" alt="" />
         </div>
+        <div className="plan-default plan-divisions-title">{title}</div>
+      </div>
 
-        <div className="plan-default plan-divisions-search-div">
-          <input
-            type="number"
-            className="plan-default quantity-input"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
-            placeholder="Qty"
-            min="0"
-          />
-          <input
-            type="text"
-            className="search-foods"
-            placeholder="Search for foods...."
-            onChange={(e) => props.setFood(e.target.value)}
-            value={props.food}
-            onKeyDown={(e) => {
-              // Allow submit on Enter key without a form
-              if (e.key === "Enter") handleSubmit();
-            }}
-          />
-          <select
-            value={unit}
-            onChange={(e) => setUnit(e.target.value)}
-            className="plan-default unit-select"
-          >
-            {commonUnits.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-          {/* FIX: Was type="submit" inside a <form>. Now type="button" with onClick. */}
-          <button type="button" className="submit" onClick={handleSubmit}>
-            Add
+      <form className="food-form" onSubmit={submit} aria-label={title} noValidate>
+        <input
+          type="number"
+          className="plan-default quantity-input"
+          value={form.quantity}
+          onChange={(e) => update({ quantity: e.target.value })}
+          placeholder="Qty"
+          aria-label="Quantity"
+          min="0"
+          step="any"
+        />
+        <FoodSearch
+          value={form.text}
+          picked={Boolean(food)}
+          onType={(text) => update({ text, food: null, ...(food ? { unit: "g" } : {}) })}
+          onPick={pick}
+        />
+        <select
+          value={form.unit}
+          onChange={(e) => changeUnit(e.target.value)}
+          className="plan-default unit-select"
+          aria-label="Unit"
+        >
+          {units.map((u) => (
+            <option key={u} value={u}>
+              {u}
+            </option>
+          ))}
+        </select>
+        <button type="submit" className="submit" disabled={searching}>
+          {editing ? "Update" : "Add"}
+        </button>
+        {editing && (
+          <button type="button" className="link-button" onClick={() => update(EMPTY)}>
+            Cancel
           </button>
-        </div>
+        )}
+      </form>
+      {searching && <div className="info-text">Searching…</div>}
+      {error && <div className="error-text">{error}</div>}
+      {food?.isEstimated && !searching && <div className="info-text">The figures for this food are estimates.</div>}
 
-        <div className="plan-default plan-divisions-display-div">
-          <ul className="plan-default food-list">
-            {props.added?.map((item, index) => (
-              <div className="plan-default food-item" key={index}>
-                <li
-                  id={`food-${item.index}`}
-                  className="plan-default food-li"
-                >
-                  <span style={{ textTransform: "capitalize" }}>{item.food}</span>
+      <div className="plan-default plan-divisions-display-div">
+        <ul className="plan-default food-list">
+          {items.map((item) => {
+            const nutrients = itemNutrients(item);
+            return (
+              <li className="plan-default food-item" key={item.key}>
+                <div className="plan-default food-li">
+                  <span style={{ textTransform: "capitalize" }}>
+                    {item.name}
+                    {item.food?.isEstimated && <span className="estimated-tag">Estimated</span>}
+                  </span>
                   <div className="plan-default food-name">
                     <div className="food-user-qty">
-                      ({item.quantity || "1"} {item.unit || "g"})
+                      ({item.quantity} {item.unit})
                     </div>
-                    <button
-                      type="button"
-                      className="plan-default edit-btn"
-                      onClick={() => handleEditClick(item)}
-                      title="Edit quantity"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        fill="#2f80ed"
-                        className="bi bi-pencil-fill"
-                        viewBox="0 0 16 16"
-                      >
-                        <path d="M12.854.146a.5.5 0 0 0-.707 0L10.5 1.793 14.207 5.5l1.647-1.646a.5.5 0 0 0 0-.708zm.646 6.061L9.793 2.5 3.293 9H3.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.207zm-7.468 7.468A.5.5 0 0 1 6 13.5V13h-.5a.5.5 0 0 1-.5-.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.5-.5V10h-.5a.5.5 0 0 1-.175-.032l-.179.178a.5.5 0 0 0-.11.168l-2 5a.5.5 0 0 0 .65.65l5-2a.5.5 0 0 0 .168-.11z" />
-                      </svg>
+                    <button type="button" className="plan-default edit-btn" onClick={() => edit(item)} title="Edit">
+                      ✏️
                     </button>
                     <button
                       type="button"
                       className="plan-default edit-btn"
-                      onClick={() => props.onDelete(item)}
-                      title="Delete food"
+                      onClick={() => {
+                        onRemove(item.key);
+                        if (editing?.key === item.key) update(EMPTY);
+                      }}
+                      title="Delete"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        fill="red"
-                        className="bi bi-trash"
-                        viewBox="0 0 16 16"
-                      >
-                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z" />
-                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z" />
-                      </svg>
+                      🗑️
                     </button>
                   </div>
-                </li>
-                <div className="plan-default food-qtys">
-                  Calories: {Number(item.calories).toFixed(1)} &nbsp;|&nbsp;
-                  Proteins: {Number(item.proteins).toFixed(1)}g &nbsp;|&nbsp;
-                  Fats: {Number(item.fats).toFixed(1)}g &nbsp;|&nbsp;
-                  Carbs: {Number(item.carbs).toFixed(1)}g
                 </div>
-              </div>
-            ))}
-          </ul>
-          {(!props.added || props.added.length === 0) && (
-            <div className="inner-text">No foods added yet. Search and add above.</div>
-          )}
-        </div>
+                <div className="plan-default food-qtys">
+                  Calories: {nutrients.calories.toFixed(1)} &nbsp;|&nbsp; Proteins: {nutrients.proteins.toFixed(1)}g
+                  &nbsp;|&nbsp; Fats: {nutrients.fats.toFixed(1)}g &nbsp;|&nbsp; Carbs: {nutrients.carbs.toFixed(1)}g
+                  {item.food?.isEstimated &&
+                    (reported.includes(item.foodId) ? (
+                      <span> &nbsp;Reported, thank you.</span>
+                    ) : (
+                      <button type="button" className="link-button" onClick={() => report(item.foodId)}>
+                        Looks wrong
+                      </button>
+                    ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {items.length === 0 && <div className="inner-text">No foods added yet. Search and add above.</div>}
       </div>
-    </>
+    </div>
   );
 }
 

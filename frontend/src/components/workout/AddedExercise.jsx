@@ -1,68 +1,50 @@
-import { useState, useEffect } from "react";
+export default function AddedExercise({ exercise, onDelete, onUpdate }) {
+  const { sets, reps } = exercise;
+  // Rep counts are kept while the number of sets is being retyped.
+  const rows = Array.from({ length: Math.min(Number(sets) || 0, 50) }, (_, i) => reps[i] ?? 0);
 
-export default function AddedExercise(props) {
-  const [sets, setSets] = useState(props.exercise.sets || 0);
-  const [reps, setReps] = useState(props.exercise.reps || []);
+  const changeSets = (value) => {
+    const count = value === "" ? "" : Math.max(0, Math.min(50, parseInt(value, 10) || 0));
+    onUpdate({ sets: count });
+  };
 
-  useEffect(() => {
-    if (sets === "" || sets === 0) {
-      setReps([]);
-      props.onUpdate({ sets, reps: [] });
-      return;
-    }
-
-    const newReps = Array(Number(sets))
-      .fill(0)
-      .map((_, i) => reps[i] || 0);
-
-    setReps(newReps);
-    props.onUpdate({ sets, reps: newReps });
-  }, [sets]);
-
-  useEffect(() => {
-    props.onUpdate({ sets, reps });
-  }, [reps]);
-
-  const handleRepChange = (idx, value) => {
-    const updatedReps = [...reps];
-    updatedReps[idx] = value === "" ? "" : parseInt(value, 10);
-    setReps(updatedReps);
-    props.onUpdate({ sets, reps: updatedReps });
+  const changeRep = (index, value) => {
+    const next = [...rows, ...reps.slice(rows.length)];
+    next[index] = value === "" ? "" : Math.max(0, parseInt(value, 10) || 0);
+    onUpdate({ reps: next });
   };
 
   return (
     <>
       <div className="default exercise-added-div">
-        <div className="default exercise-added-title">
-          {props.exercise.name}
-        </div>
+        <div className="default exercise-added-title">{exercise.name}</div>
         <div className="default exercise-added-sets">
           <input
             type="number"
             className="sets-input"
             placeholder="Sets"
+            aria-label={`Sets for ${exercise.name}`}
             min="0"
+            max="50"
             value={sets}
-            onChange={(e) => {
-              const value = e.target.value;
-              setSets(value === "" ? "" : parseInt(value, 10));
-            }}
+            onChange={(e) => changeSets(e.target.value)}
           />
         </div>
         <div className="default exercise-added-reps">
-          {reps.map((rep, idx) => (
+          {rows.map((rep, idx) => (
             <input
               key={idx}
               type="number"
               className="reps-input"
               placeholder={`Rep ${idx + 1}`}
+              aria-label={`Reps in set ${idx + 1} of ${exercise.name}`}
               min="0"
               value={rep}
-              onChange={(e) => handleRepChange(idx, e.target.value)}
+              onChange={(e) => changeRep(idx, e.target.value)}
             />
           ))}
         </div>
-        <div className="default delete-icon" onClick={props.onDelete}>
+        <div className="default delete-icon" onClick={onDelete}>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="20"

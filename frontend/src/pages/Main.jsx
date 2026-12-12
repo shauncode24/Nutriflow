@@ -4,11 +4,11 @@ import { Link } from "react-router-dom";
 import herophoto from "../photos/photo-main3.jpg";
 import Card from "../components/ui/Cards";
 import Sidebar from "../components/ui/Sidebar";
-import { useUsername } from "../hooks/useUsername";
+import { useUser } from "../hooks/useUser";
 import "../styles/Main.css";
 
 function Main() {
-  const username = useUsername();
+  const { name: username } = useUser();
 
   const [isPortrait, setIsPortrait] = useState(
     window.matchMedia("(orientation: portrait)").matches
@@ -167,7 +167,7 @@ function Main() {
   return (
     <>
       <div className="main-default main-body">
-        <Sidebar user={username} />
+        <Sidebar />
 
         <div className="main-default content">
           <div className="main-default hero-main">
@@ -202,13 +202,6 @@ function Main() {
               description="Monitor your fitness progress, set workout goals, and stay motivated with detailed analytics and achievements."
               buttontitle="Start Workout"
               link="/workout"
-            />
-            <Card
-              title="Miscellaneous"
-              image="https://cdn-icons-png.freepik.com/256/4811/4811032.png?semt=ais_hybrid"
-              height="class3"
-              description="Comprehensive health tracking including sleep, mood, water intake, and mindfulness for complete wellness."
-              buttontitle="Check Wellness"
             />
           </div>
         </div>

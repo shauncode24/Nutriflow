@@ -27,7 +27,7 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  padding-top: 100px;
+  padding-top: 0;
 }
 
 .plan-body {
@@ -59,7 +59,7 @@ body {
 }
 
 .plan-body {
-  padding-top: 100px;
+  padding-top: 0;
 }
 
 .plan-body {

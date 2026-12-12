@@ -163,7 +163,7 @@ export const saveWorkoutLogs = async (req, res) => {
   const { session_id, date, logs, dayName } = req.valid.body;
   const userId = req.userId;
 
-  const logDate = date || new Date().toISOString().split("T")[0];
+  const logDate = date;
   const toNumber = (value) => (value === "" || value === undefined ? null : value);
 
   const owned = await pool.query("SELECT 1 FROM sessions WHERE session_id = $1 AND user_id = $2", [session_id, userId]);

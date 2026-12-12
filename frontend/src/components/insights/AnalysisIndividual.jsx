@@ -5,9 +5,9 @@ function AnalysisIndividual(props) {
         <>
             <div className="row">
                 <div className="left-row">
-                    {props.info.food}{" "}
+                    {props.info.name}{" "}
                     <div>
-                        &nbsp;&nbsp;({props.info.quantity} {props.info.quantity_unit})
+                        &nbsp;&nbsp;({props.info.quantity} {props.info.unit})
                     </div>
                 </div>
                 <div className="right-row">

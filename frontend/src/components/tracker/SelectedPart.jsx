@@ -1,24 +1,12 @@
 import SelectedExercise from "./SelectedExercise";
 
-export default function SelectedPart(props) {
+export default function SelectedPart({ part, exercises, values, onChange }) {
   return (
     <div className="default-tracker tracker-part">
-      <div className="default-tracker tracker-part-header">{props.part}</div>
-      {props.list?.map((part, idx) => {
-        if (props.part === part.target || props.part === part.part) {
-          return (
-            <SelectedExercise
-              key={idx}
-              day={props.day}
-              muscle={props.part}
-              exercise={part}
-              list={part}
-              onLogChange={props.onLogChange}
-            />
-          );
-        }
-        return null; // don't render anything if condition fails
-      })}
+      <div className="default-tracker tracker-part-header">{part}</div>
+      {exercises.map((exercise) => (
+        <SelectedExercise key={exercise.id} exercise={exercise} values={values[exercise.id]} onChange={onChange} />
+      ))}
     </div>
   );
 }

@@ -58,13 +58,13 @@ describe("registration", () => {
 
 describe("input checks", () => {
   it("rejects bad IDs, bodies and values with 400", async () => {
-    await carol.get("/getplan/abc").expect(400);
-    await carol.get("/getplan/99999999999").expect(400);
+    await carol.get("/plans/abc").expect(400);
+    await carol.get("/plans/99999999999").expect(400);
     await carol.get("/getworkoutsession/1%20OR%201").expect(400);
     await carol.get("/getworkoutsession/1?date=2026-02-30").expect(400);
     await carol.post("/addworkout").send({ workoutName: "x", selectedDays: ["Someday"] }).expect(400);
-    await carol.post("/addfood").send({ food: "poha", time: "Brunch", quantity: -1, unit: "g" }).expect(400);
-    await carol.post("/addMeal").type("form").send("planName=x").expect(400);
+    await carol.post("/plans").send({ name: "x", items: [{ foodId: 1, mealType: "Brunch", quantity: -1, unit: "g" }] }).expect(400);
+    await carol.post("/plans").type("form").send("name=x").expect(400);
   });
 
   it("only asks ExerciseDB for known muscles, and only when signed in", async () => {

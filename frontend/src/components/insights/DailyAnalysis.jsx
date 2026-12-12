@@ -7,8 +7,6 @@ function DailyAnalysis(props) {
         return acc + calories;
     }, 0);
 
-    console.log("by breakfast", totalCaloriesByMeal);
-
     return (
         <>
             <div className="daily-analysis-div">

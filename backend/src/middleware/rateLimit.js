@@ -16,6 +16,11 @@ const byUser = (req) => String(req.userId);
 // Only failed sign-ins count.
 export const loginLimit = limiter(15, 10, { skipSuccessfulRequests: true });
 export const registerLimit = limiter(60, 10);
-// These two need requireAuth before them.
-export const searchLimit = limiter(1, 60, { keyGenerator: byUser });
-export const insightLimit = limiter(10, 10, { keyGenerator: byUser });
+// These need requireAuth before them.
+// The search runs while someone types, so it allows more.
+export const searchLimit = limiter(1, 120, { keyGenerator: byUser });
+export const resolveLimit = limiter(1, 30, { keyGenerator: byUser });
+export const reportLimit = limiter(60, 10, { keyGenerator: byUser });
+export const exerciseLimit = limiter(1, 60, { keyGenerator: byUser });
+// Cached results count too.
+export const insightLimit = limiter(10, 30, { keyGenerator: byUser });

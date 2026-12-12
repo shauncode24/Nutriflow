@@ -1,6 +1,7 @@
 import "../styles/WorkoutTracker.css";
 import SelectedPart from "../components/tracker/SelectedPart";
 import { useParams } from "react-router-dom";
+import Sidebar from "../components/ui/Sidebar";
 import { useWorkoutTracker } from "../hooks/useWorkoutTracker";
 
 export default function WorkoutTracker() {
@@ -8,16 +9,23 @@ export default function WorkoutTracker() {
 
   const {
     workout,
+    values,
+    loadError,
+    status,
     dayName,
     dateString,
+    exercisesFor,
+    retry,
     goPreviousDate,
     goNextDate,
-    handleLogChange,
-    handleSave,
+    change,
+    save,
   } = useWorkoutTracker(session_id);
+  const muscles = workout?.selectedMuscles[dayName] ?? [];
 
   return (
     <>
+      <Sidebar />
       <div className="default-tracker tracker-body">
         <div className="default-tracker tracker-header">
           <div className="default-tracker tracker-header-left">
@@ -25,7 +33,7 @@ export default function WorkoutTracker() {
             <p>{workout?.workoutName}</p>
           </div>
           <div className="default-tracker tracker-header-right">
-            <button onClick={goPreviousDate} className="default-tracker">
+            <button type="button" aria-label="Previous day" onClick={goPreviousDate} className="default-tracker">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -41,7 +49,7 @@ export default function WorkoutTracker() {
               </svg>
             </button>
             {dateString} ({dayName})
-            <button onClick={goNextDate} className="default-tracker">
+            <button type="button" aria-label="Next day" onClick={goNextDate} className="default-tracker">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -59,21 +67,40 @@ export default function WorkoutTracker() {
           </div>
         </div>
 
-        <div className="default-tracker tracker-main">
-          {workout?.selectedMuscles[dayName]?.map((muscle, idx) => (
-            <SelectedPart
-              key={idx}
-              day={dayName}
-              part={muscle}
-              list={workout.workoutListFiltered}
-              onLogChange={handleLogChange}
-            />
-          ))}
-        </div>
+        {loadError && (
+          <div className="page-message">
+            <p className="error-text">{loadError}</p>
+            <button type="button" className="link-button" onClick={retry}>
+              Try again
+            </button>
+          </div>
+        )}
+        {!workout && !loadError && <p className="page-message">Loading...</p>}
+        {workout && muscles.length === 0 && (
+          <p className="page-message">Rest day. Nothing is planned for {dayName}.</p>
+        )}
 
-        <button onClick={handleSave} className="default-tracker track-button">
-          Save Workout
-        </button>
+        {workout && muscles.length > 0 && (
+          <form onSubmit={save} noValidate style={{ display: "contents" }}>
+            <div className="default-tracker tracker-main">
+              {muscles.map((muscle) => (
+                <SelectedPart
+                  // A new date gets fresh cards.
+                  key={`${dateString}-${muscle}`}
+                  part={muscle}
+                  exercises={exercisesFor(workout, muscle)}
+                  values={values}
+                  onChange={change}
+                />
+              ))}
+            </div>
+            {status.error && <div className="error-text">{status.error}</div>}
+            {status.success && <div className="success-text">{status.success}</div>}
+            <button type="submit" className="default-tracker track-button" disabled={status.saving}>
+              {status.saving ? "Saving…" : "Save Workout"}
+            </button>
+          </form>
+        )}
       </div>
     </>
   );

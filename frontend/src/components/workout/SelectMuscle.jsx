@@ -14,16 +14,16 @@ export default function SelectMuscle(props) {
         <div className="default select-day">{props.day}</div>
         <div className="default select-muscle">
           <div className="default selected-muscle">
-            {muscles.map((muscle, idx) => (
+            {muscles.map((muscle) => (
               <SelectedMuscle
-                key={idx}
+                key={muscle}
                 muscle={muscle}
                 onDelete={() => props.onRemoveMuscle(props.day, muscle)}
               />
             ))}
           </div>
-          <select id="muscle" name="muscle" onChange={handleChange}>
-            <option value="" disabled selected>
+          <select name="muscle" aria-label={`Body part for ${props.day}`} defaultValue="" onChange={handleChange}>
+            <option value="" disabled>
               Select an option
             </option>
             <option value="chest">Chest</option>

@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { searchFoods } from "../../api/foodApi";
+
+// A search box with suggestions. Enter picks the highlighted one, or else submits the form.
+export default function FoodSearch({ value, picked, onType, onPick }) {
+  const [results, setResults] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+
+  useEffect(() => {
+    setActive(-1);
+    if (picked || value.trim().length < 2) {
+      setResults([]);
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      searchFoods(value.slice(0, 80), controller.signal)
+        .then(setResults)
+        .catch(() => {});
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [value, picked]);
+
+  const pick = (food) => {
+    setOpen(false);
+    onPick(food);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === "Escape") return setOpen(false);
+    if (!open || results.length === 0) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setActive((i) => Math.max(-1, Math.min(results.length - 1, i + step)));
+    } else if (e.key === "Enter" && results[active]) {
+      e.preventDefault();
+      pick(results[active]);
+    }
+  };
+
+  return (
+    <div className="food-search">
+      <input
+        type="text"
+        className="search-foods"
+        placeholder="Search for foods...."
+        aria-label="Food"
+        autoComplete="off"
+        maxLength={80}
+        value={value}
+        onChange={(e) => {
+          setOpen(true);
+          onType(e.target.value);
+        }}
+        onKeyDown={onKeyDown}
+        onBlur={() => setOpen(false)}
+      />
+      {open && results.length > 0 && (
+        <ul className="suggestions" role="listbox">
+          {results.map((food, i) => (
+            <li
+              key={food.id}
+              role="option"
+              aria-selected={i === active}
+              // Keeps the input focused, so the list is still there for the click.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(food)}
+            >
+              {food.name}
+              {food.isEstimated && <span className="estimated-tag">Estimated</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

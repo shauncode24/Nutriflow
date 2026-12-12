@@ -7,6 +7,6 @@ import { planParams } from "../validators/schemas.js";
 
 const router = express.Router();
 
-router.get("/getinsights/:planId", requireAuth, insightLimit, validate({ params: planParams }), getInsights);
+router.get("/insights/:planId", requireAuth, insightLimit, validate({ params: planParams }), getInsights);
 
 export default router;

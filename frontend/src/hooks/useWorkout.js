@@ -7,6 +7,7 @@ import {
   updateWorkout,
   deleteWorkout,
 } from "../api/workoutApi";
+import { errorMessage } from "../api/client";
 
 const TARGET_TO_API_MUSCLE = {
   biceps: "upper arms",
@@ -22,27 +23,39 @@ const TARGET_TO_API_MUSCLE = {
   neck: "neck",
 };
 
+// Exercises keep the same key while their neighbours are added and removed.
+let nextKey = 0;
+const withKey = (exercise) => ({ ...exercise, key: ++nextKey });
+
+export const inMuscle = (exercise, muscle) =>
+  exercise.target === muscle || exercise.bodyPart === muscle || exercise.part === muscle;
+
+const mapDays = (list, change) => Object.fromEntries(Object.entries(list).map(([day, items]) => [day, change(items)]));
+
+const EMPTY_PLAN = { workoutName: "", selectedDays: [], selectedMuscles: {}, workoutList: {} };
+
 export const useWorkout = () => {
-  const [workoutList, setWorkoutList] = useState({});
-  const [selectedDays, setSelectedDays] = useState([]);
-  const [workoutName, setWorkoutName] = useState("");
-  const [selectedMuscles, setSelectedMuscles] = useState({});
-  const [exercises, setExercises] = useState({});
-  const [fetchedExercises, setFetchedExercises] = useState([]);
+  const [plan, setPlan] = useState(EMPTY_PLAN);
+  // null: planner closed. { id: null }: new plan. { id }: editing a saved one.
+  const [editing, setEditing] = useState(null);
   const [workoutPlans, setWorkoutPlans] = useState([]);
-  const [selectedSession, setSelectedSession] = useState(false);
-  const [sessionId, setSessionId] = useState(0);
-  const [status, setStatus] = useState(0);
+  const [fetched, setFetched] = useState({ exercises: [], loading: false, error: "" });
   const [selectedExerciseDay, setSelectedExerciseDay] = useState("");
   const [selectedExerciseMuscle, setSelectedExerciseMuscle] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const change = (update) => {
+    setError("");
+    setPlan(update);
+  };
 
   const loadWorkouts = async () => {
     try {
-      const data = await fetchWorkouts();
-      setWorkoutPlans(data);
-      console.log("sessions from backend: ", data);
+      setWorkoutPlans(await fetchWorkouts());
     } catch (err) {
-      console.error("Error fetching workout plans: ", err);
+      setError(errorMessage(err, "Could not load your workouts."));
     }
   };
 
@@ -51,208 +64,168 @@ export const useWorkout = () => {
   }, []);
 
   useEffect(() => {
-    console.log({ workoutList, selectedDays, workoutName, selectedMuscles, exercises });
-  }, [workoutList, selectedDays, workoutName, selectedMuscles, exercises]);
-
-  useEffect(() => {
-    const loadExercises = async () => {
-      if (!selectedExerciseMuscle) return;
-
-      const apiMuscle = TARGET_TO_API_MUSCLE[selectedExerciseMuscle];
-      console.log("INPUT MUSCLE: ", selectedExerciseMuscle);
-
-      try {
-        const data = await fetchExercises(apiMuscle);
-
-        if (
-          selectedExerciseMuscle.toLowerCase() === "biceps" ||
-          selectedExerciseMuscle.toLowerCase() === "triceps"
-        ) {
-          console.log("IN THE FILTER");
-          console.log("All targets:", data.map((ex) => ex.target));
-          console.log("Selected target:", selectedExerciseMuscle);
-
-          const filteredExercises = [];
-          data.forEach((exercise) => {
-            if (exercise.target === selectedExerciseMuscle) {
-              filteredExercises.push(exercise);
-            }
-          });
-
-          setFetchedExercises(filteredExercises);
-        } else {
-          setFetchedExercises(data);
-        }
-
-        console.log("FETCHED", fetchedExercises);
-      } catch (err) {
-        console.log("Error fetching api data");
-      }
+    let ignore = false;
+    setFetched({ exercises: [], loading: Boolean(selectedExerciseMuscle), error: "" });
+    if (selectedExerciseMuscle) {
+      fetchExercises(TARGET_TO_API_MUSCLE[selectedExerciseMuscle])
+        .then((data) => {
+          if (ignore) return;
+          // ExerciseDB has one "upper arms" list for both.
+          const exercises = ["biceps", "triceps"].includes(selectedExerciseMuscle)
+            ? data.filter((exercise) => exercise.target === selectedExerciseMuscle)
+            : data;
+          setFetched({ exercises, loading: false, error: exercises.length ? "" : "No exercises found." });
+        })
+        .catch((err) => {
+          if (!ignore) setFetched({ exercises: [], loading: false, error: errorMessage(err) });
+        });
+    }
+    return () => {
+      ignore = true;
     };
-
-    loadExercises();
   }, [selectedExerciseMuscle]);
 
-  const handleAddMuscle = (day, muscle) => {
-    setSelectedMuscles((prev) => {
-      const existing = prev[day] || [];
-      if (!muscle || existing.includes(muscle)) return prev;
-      return { ...prev, [day]: [...existing, muscle] };
-    });
+  const reset = () => {
+    setPlan(EMPTY_PLAN);
+    setSelectedExerciseDay("");
+    setSelectedExerciseMuscle("");
+    setError("");
   };
 
-  const handleRemoveMuscle = (day, muscle) => {
-    setSelectedMuscles((prev) => ({
-      ...prev,
-      [day]: prev[day].filter((m) => m !== muscle),
-    }));
+  const openNew = () => {
+    reset();
+    setSuccess("");
+    setEditing({ id: null });
   };
 
-  const handleAddExercise = (day, exercise) => {
-    setWorkoutList((prev) => {
-      const updated = { ...prev };
-      const newExercise = { ...exercise, sets: 0, reps: [] };
-      const workoutsForDay = updated[day] || [];
-      const alreadyExists = workoutsForDay.some((w) => w.id === exercise.id);
-      if (alreadyExists) {
-        console.log("Already exists");
-        return prev;
-      }
-      updated[day] = [...workoutsForDay, newExercise];
-      return updated;
-    });
-  };
-
-  const handleUpdatedExercise = (day, exerciseName, updatedData) => {
-    setWorkoutList((prev) => {
-      const updatedDay = (prev[day] || []).map((exercise) =>
-        exercise.name === exerciseName
-          ? { ...exercise, ...updatedData }
-          : exercise
-      );
-      return { ...prev, [day]: updatedDay };
-    });
-  };
-
-  const handleDeleteExercise = (day, exerciseToRemove) => {
-    setWorkoutList((prev) => {
-      const newList = { ...prev };
-      newList[day] = newList[day].filter((ex) => ex !== exerciseToRemove);
-      if (newList[day].length === 0) delete newList[day];
-      return newList;
-    });
+  const close = () => {
+    reset();
+    setEditing(null);
   };
 
   const handleViewWorkout = async (sessionId) => {
+    reset();
+    setSuccess("");
     try {
       const data = await fetchWorkoutSession(sessionId);
-      setWorkoutList(data.workoutList);
-      setWorkoutName(data.workoutName);
-      setSelectedDays(data.selectedDays);
-      setSelectedMuscles(data.selectedMuscles);
-      setSessionId(data.workoutId);
-      console.log("Fetched Session Records: ", data);
-      setSelectedSession(true);
-      setStatus(1);
+      setPlan({
+        workoutName: data.workoutName,
+        selectedDays: data.selectedDays,
+        selectedMuscles: data.selectedMuscles,
+        workoutList: mapDays(data.workoutList, (items) => items.map(withKey)),
+      });
+      setEditing({ id: data.workoutId });
     } catch (err) {
-      console.error("Error fetching workout details: ", err);
+      setError(errorMessage(err, "Could not open that workout."));
     }
   };
 
-  const handleSaveWorkout = async () => {
+  const handleSave = async () => {
+    setSaving(true);
+    setError("");
+    const payload = {
+      ...plan,
+      workoutList: mapDays(plan.workoutList, (items) =>
+        items.map((e) => ({ ...e, reps: Array.from({ length: Number(e.sets) || 0 }, (_, i) => e.reps[i] ?? 0) }))
+      ),
+    };
     try {
-      const payload = { workoutName, selectedDays, selectedMuscles, workoutList };
-      const data = await saveWorkout(payload);
-      console.log("Saved workout: ", data);
+      if (editing.id) await updateWorkout(editing.id, payload);
+      else await saveWorkout(payload);
+      close();
+      setSuccess(editing.id ? "Workout updated." : "Workout saved.");
       await loadWorkouts();
-      setSelectedSession(false);
-      setWorkoutList({});
-      setExercises({});
-      setSelectedDays([]);
-      setSelectedMuscles({});
-      setWorkoutName("");
     } catch (err) {
-      console.log("Error while saving data: ", err);
-    }
-  };
-
-  const handleUpdateWorkout = async (sessionId) => {
-    try {
-      const payload = { workoutName, selectedDays, selectedMuscles, workoutList };
-      const res = await updateWorkout(sessionId, payload);
-      console.log("Workout updated successfully");
-      setSelectedSession(false);
-      await loadWorkouts();
-      setStatus(0);
-    } catch (err) {
-      console.error("Error updating workout plans: ", err);
+      // The form is left as it was, so nothing needs typing again.
+      setError(errorMessage(err, "Could not save the workout. Please try again."));
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDeleteWorkout = async (sessionId) => {
+    setSuccess("");
     try {
       await deleteWorkout(sessionId);
+      if (editing?.id === sessionId) close();
       await loadWorkouts();
     } catch (err) {
-      console.error("Error deleting workout plans: ", err);
+      setError(errorMessage(err, "Could not delete the workout."));
     }
-  };
-
-  const makePlannerVisible = () => {
-    if (selectedSession) {
-      setWorkoutList({});
-      setExercises({});
-      setSelectedDays([]);
-      setSelectedMuscles({});
-      setWorkoutName("");
-      setStatus(0);
-    }
-    setSelectedSession(!selectedSession);
   };
 
   const handleDayToggle = (day) => {
-    setSelectedDays((prevDays) => {
-      if (prevDays.includes(day)) {
-        setSelectedMuscles((prevMuscles) => {
-          const updated = { ...prevMuscles };
-          delete updated[day];
-          return updated;
-        });
-        setWorkoutList((prevWorkout) => {
-          const updated = { ...prevWorkout };
-          delete updated[day];
-          return updated;
-        });
-        return prevDays.filter((d) => d !== day);
-      } else {
-        return [...prevDays, day];
-      }
+    if (selectedExerciseDay === day) {
+      setSelectedExerciseDay("");
+      setSelectedExerciseMuscle("");
+    }
+    change((p) => {
+      if (!p.selectedDays.includes(day)) return { ...p, selectedDays: [...p.selectedDays, day] };
+      const { [day]: _muscles, ...selectedMuscles } = p.selectedMuscles;
+      const { [day]: _exercises, ...workoutList } = p.workoutList;
+      return { ...p, selectedDays: p.selectedDays.filter((d) => d !== day), selectedMuscles, workoutList };
     });
   };
 
+  const handleAddMuscle = (day, muscle) =>
+    change((p) => {
+      const existing = p.selectedMuscles[day] ?? [];
+      if (!muscle || existing.includes(muscle)) return p;
+      return { ...p, selectedMuscles: { ...p.selectedMuscles, [day]: [...existing, muscle] } };
+    });
+
+  const handleRemoveMuscle = (day, muscle) => {
+    if (selectedExerciseDay === day && selectedExerciseMuscle === muscle) setSelectedExerciseMuscle("");
+    change((p) => {
+      const muscles = (p.selectedMuscles[day] ?? []).filter((m) => m !== muscle);
+      // Exercises for a removed body part go with it.
+      const exercises = (p.workoutList[day] ?? []).filter((e) => muscles.some((m) => inMuscle(e, m)));
+      return {
+        ...p,
+        selectedMuscles: { ...p.selectedMuscles, [day]: muscles },
+        workoutList: { ...p.workoutList, [day]: exercises },
+      };
+    });
+  };
+
+  const setDayExercises = (day, update) =>
+    change((p) => ({ ...p, workoutList: { ...p.workoutList, [day]: update(p.workoutList[day] ?? []) } }));
+
+  const handleAddExercise = (day, exercise) =>
+    setDayExercises(day, (items) =>
+      items.some((e) => e.name === exercise.name)
+        ? items
+        : [...items, withKey({ ...exercise, part: exercise.bodyPart, sets: 0, reps: [] })]
+    );
+
+  const handleUpdateExercise = (day, key, update) =>
+    setDayExercises(day, (items) => items.map((e) => (e.key === key ? { ...e, ...update } : e)));
+
+  const handleDeleteExercise = (day, key) => setDayExercises(day, (items) => items.filter((e) => e.key !== key));
+
   return {
-    workoutList,
-    selectedDays,
-    workoutName, setWorkoutName,
-    selectedMuscles,
-    exercises,
-    fetchedExercises,
+    ...plan,
+    setWorkoutName: (workoutName) => change((p) => ({ ...p, workoutName })),
+    editing,
     workoutPlans,
-    selectedSession,
-    sessionId,
-    status,
-    selectedExerciseDay, setSelectedExerciseDay,
-    selectedExerciseMuscle, setSelectedExerciseMuscle,
+    fetched,
+    error,
+    success,
+    saving,
+    selectedExerciseDay,
+    setSelectedExerciseDay,
+    selectedExerciseMuscle,
+    setSelectedExerciseMuscle,
+    openNew,
+    close,
+    handleViewWorkout,
+    handleSave,
+    handleDeleteWorkout,
+    handleDayToggle,
     handleAddMuscle,
     handleRemoveMuscle,
     handleAddExercise,
-    handleUpdatedExercise,
+    handleUpdateExercise,
     handleDeleteExercise,
-    handleViewWorkout,
-    handleSaveWorkout,
-    handleUpdateWorkout,
-    handleDeleteWorkout,
-    makePlannerVisible,
-    handleDayToggle,
   };
 };

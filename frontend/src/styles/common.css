@@ -1,0 +1,170 @@
+.page-message {
+  padding: 40px 20px;
+  text-align: center;
+  font-family: "Outfit", sans-serif;
+}
+
+.error-text {
+  color: #b91c1c;
+  background: #fee2e2;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.success-text {
+  color: #166534;
+  background: #dcfce7;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: "Outfit", sans-serif;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.info-text {
+  font-family: "Outfit", sans-serif;
+  font-size: 0.85rem;
+  color: #475569;
+}
+
+.nav-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-option.active {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 767px) {
+  .main-default.options-div {
+    display: flex;
+    height: auto;
+    padding: 0;
+    gap: 12px;
+    width: auto;
+    color: black;
+  }
+}
+
+/* Diet plan editor */
+.food-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+  font-family: "Outfit", sans-serif;
+}
+
+.food-form .quantity-input {
+  width: 80px;
+}
+
+.food-search {
+  position: relative;
+  flex: 1;
+  min-width: 140px;
+}
+
+.food-search .search-foods {
+  box-sizing: border-box;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  text-align: left;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.suggestions li {
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+.suggestions li[aria-selected="true"],
+.suggestions li:hover {
+  background: #dbeafe;
+}
+
+.estimated-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.7rem;
+  text-transform: none;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 0;
+  margin-left: 6px;
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.plan-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+/* The summary grows to fit a message under the buttons. */
+.plan-default.daily-summary-div {
+  height: auto;
+  min-height: 250px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+/* The navigation takes its own space at the top, so it never covers a page. */
+.main-default.sidebar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  align-self: stretch;
+  background: #1e40af;
+  color: white;
+}
+
+.main-default.sidebar .branding {
+  color: white;
+}

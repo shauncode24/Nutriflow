@@ -1,32 +1,28 @@
 import SetReps from "./SetsReps";
 import { useState } from "react";
 
-export default function SelectedExercise(props) {
-  const instructions = props.exercise.instructions ?? [];
-
-  const [info, setInfo] = useState();
-
-  const updateInfo = () => {
-    setInfo(!info);
-  };
+export default function SelectedExercise({ exercise, values, onChange }) {
+  const instructions = exercise.instructions ?? [];
+  const [info, setInfo] = useState(false);
 
   return (
     <div className="default-tracker tracker-part-body">
       <div className="default-tracker tracker-part-body-exercise">
         <div className="default-tracker tracker-part-body-exercise-left">
-          <span>{props.exercise.name}</span>
-          <p>{props.exercise.description}</p>
+          <span>{exercise.name}</span>
+          <p>{exercise.description}</p>
         </div>
         <div className="default-tracker tracker-part-body-exercise-right">
-          <div className="default-tracker icon" onClick={updateInfo}>
+          <button type="button" className="default-tracker icon" onClick={() => setInfo(!info)} aria-label="How to perform">
             i
-          </div>
+          </button>
         </div>
       </div>
 
       {info && (
         <div className="default-tracker steps">
           <span className="title">How to Perform:</span>
+          {instructions.length === 0 && <p className="default-tracker">No instructions for this exercise.</p>}
           {instructions.map((step, i) => (
             <p key={i} className="default-tracker">
               <span className="default-tracker counter">{i + 1}</span> {step}
@@ -36,24 +32,16 @@ export default function SelectedExercise(props) {
       )}
 
       <div className="default-tracker tracker-main-div">
-        {[...Array(props.exercise.sets)].map((_, i) => {
-          const existingLog = props.exercise.mergedSets?.find(
-            (log) => log.setNumber === i + 1
-          );
-          return (
-            <SetReps
-              key={i}
-              day={props.day}
-              muscle={props.muscle}
-              exerciseId={props.exercise.id}
-              targetReps={props.exercise.reps[i]}
-              setNumber={i + 1}
-              initialWeight={existingLog?.weight || ""}
-              initialReps={existingLog?.reps || ""}
-              onLogChange={props.onLogChange}
-            />
-          );
-        })}
+        {exercise.mergedSets.length === 0 && <p className="info-text">No sets planned.</p>}
+        {exercise.mergedSets.map((set) => (
+          <SetReps
+            key={set.setNumber}
+            setNumber={set.setNumber}
+            targetReps={set.targetReps}
+            value={values[set.setNumber]}
+            onChange={(field, value) => onChange(exercise.id, set.setNumber, field, value)}
+          />
+        ))}
       </div>
     </div>
   );

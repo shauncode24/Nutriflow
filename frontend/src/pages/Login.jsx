@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { errorMessage } from "../api/client";
 import "../styles/Login.css";
 import Input from "../components/ui/Input";
 import { motion } from "framer-motion";
@@ -8,35 +8,42 @@ import { loginUser, registerUser } from "../api/authApi";
 
 function Login() {
   const navigate = useNavigate();
+  const expired = useLocation().state?.expired;
   const [username, setUsername] = useState("");
   const [pass, setPassword] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [isSignup, setIsSignup] = useState(false);
+  const [message, setMessage] = useState({ error: "", success: "" });
+  const [busy, setBusy] = useState(false);
 
-  const register = async () => {
+  const fail = (error) => setMessage({ error, success: "" });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (isSignup && pass !== confirmPass) return fail("Passwords do not match.");
+    setBusy(true);
+    fail("");
     try {
-      if (pass !== confirmPass) {
-        alert("Passwords do not match!");
-        return;
+      if (isSignup) {
+        await registerUser(username, pass);
+        setIsSignup(false);
+        setConfirmPass("");
+        setMessage({ error: "", success: "Account created. Sign in to continue." });
+      } else {
+        await loginUser(username, pass);
+        navigate("/main");
       }
-      await registerUser(username, pass);
-      alert("Successfully Registered. Press Login to Continue");
-      setIsSignup(false);
-      setConfirmPass("");
-      navigate("/login");
     } catch (err) {
       // The error object holds the request body, so it is not logged.
-      alert(err.response?.data?.error || "Could not create the account. Please try again.");
+      fail(errorMessage(err, isSignup ? "Could not create the account." : "Could not sign in."));
+    } finally {
+      setBusy(false);
     }
   };
 
-  const login = async () => {
-    try {
-      await loginUser(username, pass);
-      navigate("/main");
-    } catch (err) {
-      alert(err.response?.data?.error || "Could not sign in. Please try again.");
-    }
+  const switchMode = (signup) => {
+    setIsSignup(signup);
+    fail("");
   };
 
   return (
@@ -66,59 +73,47 @@ function Login() {
           </p>
         </div>
 
-        <Input
-          inputLabel="USERNAME"
-          type="text"
-          place="Username"
-          functionValue={(e) => setUsername(e.target.value)}
-        />
-        <Input
-          inputLabel="PASSWORD"
-          type="password"
-          place="Password"
-          functionValue={(e) => setPassword(e.target.value)}
-        />
-
-        {isSignup && (
-          <Input
-            inputLabel="CONFIRM PASSWORD"
-            type="password"
-            place="Re-enter Password"
-            functionValue={(e) => setConfirmPass(e.target.value)}
-          />
+        {expired && !message.error && !message.success && (
+          <div className="info-text" style={{ color: "white" }}>
+            Please sign in to continue.
+          </div>
         )}
+        <form className="login-form" onSubmit={submit} noValidate>
+          <Input
+            inputLabel="USERNAME"
+            type="text"
+            place="Username"
+            autoComplete="username"
+            functionValue={(e) => setUsername(e.target.value)}
+          />
+          <Input
+            inputLabel="PASSWORD"
+            type="password"
+            place="Password"
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            functionValue={(e) => setPassword(e.target.value)}
+          />
 
-        <input
-          type="submit"
-          className="default-login submit-button"
-          value={isSignup ? "Sign Up" : "Sign In"}
-          onClick={isSignup ? register : login}
-        />
-
-        <div className="default-login divider">
-          <span>Or</span>
-        </div>
-
-        <button
-          type="submit"
-          className="default-login submit-button"
-          onClick={login}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="20"
-            height="20"
-            fill="currentColor"
-            className="bi bi-browser-chrome"
-            viewBox="0 0 16 16"
-          >
-            <path
-              fillRule="evenodd"
-              d="M16 8a8 8 0 0 1-7.022 7.94l1.902-7.098a3 3 0 0 0 .05-1.492A3 3 0 0 0 10.237 6h5.511A8 8 0 0 1 16 8M0 8a8 8 0 0 0 7.927 8l1.426-5.321a3 3 0 0 1-.723.255 3 3 0 0 1-1.743-.147 3 3 0 0 1-1.043-.7L.633 4.876A8 8 0 0 0 0 8m5.004-.167L1.108 3.936A8.003 8.003 0 0 1 15.418 5H8.066a3 3 0 0 0-1.252.243 2.99 2.99 0 0 0-1.81 2.59M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"
+          {isSignup && (
+            <Input
+              inputLabel="CONFIRM PASSWORD"
+              type="password"
+              place="Re-enter Password"
+              autoComplete="new-password"
+              functionValue={(e) => setConfirmPass(e.target.value)}
             />
-          </svg>
-          Continue With Google
-        </button>
+          )}
+
+          {message.error && <div className="error-text">{message.error}</div>}
+          {message.success && <div className="success-text">{message.success}</div>}
+
+          <input
+            type="submit"
+            className="default-login submit-button"
+            value={isSignup ? "Sign Up" : "Sign In"}
+            disabled={busy}
+          />
+        </form>
 
         <div className="default-login sign-in-div">
           {isSignup ? (
@@ -126,7 +121,7 @@ function Login() {
               Already have an account? &nbsp;
               <button
                 className="default-login sign-in-button"
-                onClick={() => setIsSignup(false)}
+                onClick={() => switchMode(false)}
               >
                 Sign In
               </button>
@@ -136,7 +131,7 @@ function Login() {
               Don't have an account? &nbsp;
               <button
                 className="default-login sign-in-button"
-                onClick={() => setIsSignup(true)}
+                onClick={() => switchMode(true)}
               >
                 Sign Up
               </button>
