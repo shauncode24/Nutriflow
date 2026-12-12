@@ -1,38 +1,27 @@
-import axios from "axios";
-
-const BASE_URL = "http://localhost:5000";
-
-const authHeader = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
-});
+import client from "./client";
 
 export const addFood = async ({ food, time, index, quantity, unit, qtychange }) => {
-  const res = await axios.post(
-    `${BASE_URL}/addfood`,
-    { food, time, index, quantity, unit, qtychange },
-    { headers: authHeader() }
+  const res = await client.post(
+    `/addfood`,
+    { food, time, index, quantity, unit, qtychange }
   );
   return res.data;
 };
 
 export const getFood = async () => {
-  const res = await axios.get(`${BASE_URL}/getfood`, {
-    headers: authHeader(),
-  });
+  const res = await client.get(`/getfood`);
   return res.data;
 };
 
 export const deleteFood = async ({ food, meal, id, index }) => {
-  await axios.delete(`${BASE_URL}/deletefood`, {
-    headers: authHeader(),
+  await client.delete(`/deletefood`, {
     data: { food, meal, id, ...(index !== undefined ? { index } : {}) },
   });
 };
 
 export const clearFoods = async () => {
-  await axios.post(
-    `${BASE_URL}/clearfoods`,
-    {},
-    { headers: authHeader() }
+  await client.post(
+    `/clearfoods`,
+    {}
   );
 };

@@ -51,7 +51,7 @@ const groupFoodItems = (foods) => {
       ? item.meal_type.charAt(0).toUpperCase() + item.meal_type.slice(1).toLowerCase()
       : null;
 
-    if (mealTypeKey && grouped.hasOwnProperty(mealTypeKey)) {
+    if (mealTypeKey && Object.hasOwn(grouped, mealTypeKey)) {
       grouped[mealTypeKey].push(pairItem);
     }
 

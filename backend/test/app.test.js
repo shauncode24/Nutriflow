@@ -1,0 +1,20 @@
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+
+// Placeholder values so the app can load without a real .env. Nothing here reaches a database.
+process.env.DATABASE_URL ||= "postgres://user:pass@localhost:5432/test";
+process.env.JWT_SECRET ||= "test-secret";
+const { default: app } = await import("../src/app.js");
+
+describe("API wiring", () => {
+  it("serves routes under /api", async () => {
+    await request(app).get("/api/register").expect(200);
+    await request(app).get("/register").expect(404);
+  });
+
+  it("rejects protected routes without a token", async () => {
+    for (const path of ["/api/plans", "/api/getworkouts", "/api/getusername"]) {
+      await request(app).get(path).expect(401);
+    }
+  });
+});

@@ -1,14 +1,6 @@
-import axios from "axios";
-
-const BASE_URL = "http://localhost:5000";
-
-const authHeader = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
-});
+import client from "./client";
 
 export const fetchUsername = async () => {
-  const res = await axios.get(`${BASE_URL}/getusername`, {
-    headers: authHeader(),
-  });
+  const res = await client.get(`/getusername`);
   return res.data;
 };

@@ -1,37 +1,25 @@
-import axios from "axios";
-
-const BASE_URL = "http://localhost:5000";
-
-const authHeader = () => ({
-  Authorization: `Bearer ${localStorage.getItem("token")}`,
-});
+import client from "./client";
 
 export const addMeal = async ({ calories, proteins, carbs, fats, selectedPlanId, planName }) => {
-  const res = await axios.post(
-    `${BASE_URL}/addMeal`,
-    { calories, proteins, carbs, fats, selectedPlanId, planName },
-    { headers: authHeader() }
+  const res = await client.post(
+    `/addMeal`,
+    { calories, proteins, carbs, fats, selectedPlanId, planName }
   );
   return res.data;
 };
 
 export const fetchPlans = async () => {
-  const res = await axios.get(`${BASE_URL}/plans`, {
-    headers: authHeader(),
-  });
+  const res = await client.get(`/plans`);
   return res.data;
 };
 
 export const fetchPlan = async (planId) => {
-  const res = await axios.get(`${BASE_URL}/getplan/${planId}`, {
-    headers: authHeader(),
-  });
+  const res = await client.get(`/getplan/${planId}`);
   return res.data;
 };
 
 export const deletePlan = async (index) => {
-  await axios.delete(`${BASE_URL}/deleteplan`, {
-    headers: authHeader(),
+  await client.delete(`/deleteplan`, {
     data: { index },
   });
 };

@@ -1,9 +1,9 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import "dotenv/config";
+import { env } from "../config/env.js";
 
 export const getDietInsights = async (foodList) => {
-  const genAI = new GoogleGenerativeAI(process.env.API_KEY);
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+  const genAI = new GoogleGenerativeAI(env.geminiApiKey);
+  const model = genAI.getGenerativeModel({ model: env.geminiModel });
 
   const prompt = `
 You are a nutrition expert analyzing a personalized diet plan. Given the list of foods with their quantities and nutritional values (in brackets), analyze the meal plan thoroughly and return ONLY the output in the following JSON format.

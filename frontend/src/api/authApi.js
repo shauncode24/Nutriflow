@@ -1,13 +1,11 @@
-import axios from "axios";
-
-const BASE_URL = "http://localhost:5000";
+import client from "./client";
 
 export const loginUser = async (username, pass) => {
-  const res = await axios.post(`${BASE_URL}/login`, { username, pass });
+  const res = await client.post(`/login`, { username, pass });
   return res.data;
 };
 
 export const registerUser = async (username, pass) => {
-  const res = await axios.post(`${BASE_URL}/register`, { username, pass });
+  const res = await client.post(`/register`, { username, pass });
   return res.data;
 };

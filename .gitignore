@@ -1,39 +1,19 @@
 node_modules/
+
+# Secrets
 .env
 
-# Logs
-logs
-*.log
+# Data that must not be committed
+data/
 
-# Build output
+# Build output and logs
 dist/
 build/
+coverage/
+logs/
+*.log
+tmp/
 
 # OS files
 .DS_Store
 Thumbs.db
-
-# Docker configuration files
-Dockerfile
-Dockerfile.*
-docker-compose.yml
-docker-compose.*.yml
-
-# Docker build and runtime files
-.dockerignore
-.docker/
-docker/
-**/docker/
-
-# Volumes, logs, temp data
-**/tmp/
-**/log/
-**/logs/
-**/data/
-**/volumes/
-
-# Docker cache and generated files
-**/docker-cache/
-**/.docker-cache/
-
-.prettierignore

@@ -1,8 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
-
-const JWT_SECRET = process.env.JWT_SECRET;
+import { env } from "../config/env.js";
 
 export const register = async (req, res) => {
   try {
@@ -51,7 +50,7 @@ export const login = async (req, res) => {
 
     const valid = await bcrypt.compare(pass, users.rows[0].password_hash);
     if (valid) {
-      const token = jwt.sign({ username: users.rows[0].id }, JWT_SECRET, {
+      const token = jwt.sign({ username: users.rows[0].id }, env.jwtSecret, {
         expiresIn: "1h",
       });
       console.log("Token sent", token);

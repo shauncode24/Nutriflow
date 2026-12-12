@@ -1,11 +1,25 @@
 {
   "name": "nutriflow",
   "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["frontend", "backend"],
+  "engines": { "node": ">=22.12" },
   "scripts": {
-    "start": "npx concurrently \"npm start --prefix frontend\" \"cd backend && node index.js\" \"cd backend && node server.js\"",
-    "dev": "npx concurrently \"npm start --prefix frontend\" \"cd backend && npx nodemon index.js\" \"cd backend && npx nodemon server.js\""
+    "dev": "concurrently -n web,api -c cyan,green \"npm run dev -w frontend\" \"npm run dev -w backend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "npm run test -w backend"
   },
-  "dependencies": {
-    "framer-motion": "^12.23.12"
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "concurrently": "^9.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.0.0"
   }
 }
