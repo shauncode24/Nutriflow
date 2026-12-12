@@ -15,11 +15,8 @@ export const register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(pass, 10);
 
-    console.log(username);
-    console.log(hashedPassword);
-
     await pool.query(
-      "INSERT INTO login (username, password_hash) VALUES ($1, $2)",
+      "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
       [username, hashedPassword]
     );
 
@@ -40,7 +37,7 @@ export const login = async (req, res) => {
         .json({ message: "Username and password are required" });
     }
 
-    const users = await pool.query("SELECT * FROM login WHERE username = $1", [
+    const users = await pool.query("SELECT * FROM users WHERE username = $1", [
       username,
     ]);
 
@@ -53,11 +50,6 @@ export const login = async (req, res) => {
       const token = jwt.sign({ username: users.rows[0].id }, env.jwtSecret, {
         expiresIn: "1h",
       });
-      console.log("Token sent", token);
-      await pool.query(
-        "UPDATE login SET current_tracker = $1 WHERE username = $2",
-        [token, username]
-      );
       res.json({ token });
     } else {
       return res.status(401).json({ error: "Invalid password" });

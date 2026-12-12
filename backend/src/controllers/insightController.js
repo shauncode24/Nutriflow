@@ -9,13 +9,11 @@ export const getInsights = async (req, res) => {
     console.log("AI Request Received From ", userId, "for PlanID ", planId);
 
     const planDetails = await pool.query(
-      "SELECT * FROM individualmeals WHERE meal_id = $1",
-      [planId]
+      "SELECT id AS meal_id, plan_name, created_at, calories, proteins, carbs, fats FROM meal_plan_totals WHERE id = $1 AND user_id = $2",
+      [planId, userId]
     );
-    const foodDetails = await pool.query(
-      "SELECT * FROM meals WHERE plan_id = $1",
-      [planId]
-    );
+    if (planDetails.rowCount === 0) return res.status(404).json({ error: "Plan not found" });
+    const foodDetails = await pool.query("SELECT * FROM meal_items WHERE plan_id = $1 ORDER BY id", [planId]);
 
     const foodsData = foodDetails.rows;
 
@@ -34,9 +32,6 @@ export const getInsights = async (req, res) => {
       .join("\n");
 
     const plan = planDetails.rows[0];
-    console.log("PLANSSSS", plan);
-    console.log("returned foods ", grouped);
-
     const aiResponse = await getDietInsights(foodList);
 
     res.json({

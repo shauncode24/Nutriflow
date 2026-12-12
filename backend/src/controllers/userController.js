@@ -5,7 +5,7 @@ export const getUsername = async (req, res) => {
     const userId = req.userId;
 
     let username = await pool.query(
-      "SELECT username FROM login WHERE id = $1",
+      "SELECT username FROM users WHERE id = $1",
       [userId]
     );
     username = username.rows[0].username;

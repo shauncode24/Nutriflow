@@ -1,4 +1,6 @@
 import pool from "../config/db.js";
+import { transaction } from "../config/transaction.js";
+import { writePlan } from "../services/workoutService.js";
 import { fetchExercisesByMuscle } from "../services/exerciseService.js";
 
 export const getExercise = async (req, res) => {
@@ -19,67 +21,20 @@ export const getExercise = async (req, res) => {
 };
 
 export const addWorkout = async (req, res) => {
-  const { workoutName, selectedDays, selectedMuscles, workoutList } = req.body;
+  const { workoutName } = req.body;
   const userId = req.userId;
 
   try {
-    const sessionRes = await pool.query(
-      "INSERT INTO sessions (user_id, session_name) VALUES ($1, $2) RETURNING session_id",
-      [userId, workoutName]
-    );
-
-    const sessionId = sessionRes.rows[0].session_id;
-
-    for (const day of selectedDays) {
-      console.log("day", day);
-      const dayRes = await pool.query(
-        "INSERT INTO workout_days (session_id, user_id, day_name) VALUES ($1, $2, $3) RETURNING day_id",
-        [sessionId, userId, day]
+    await transaction(async (client) => {
+      const session = await client.query(
+        "INSERT INTO sessions (user_id, session_name) VALUES ($1, $2) RETURNING session_id",
+        [userId, workoutName]
       );
-      const dayId = dayRes.rows[0].day_id;
-      console.log("DAY: ", day);
-
-      for (const muscle of selectedMuscles[day]) {
-        const muscleRes = await pool.query(
-          "INSERT INTO day_muscles (session_id, day_id, user_id, muscle) VALUES ($1, $2, $3, $4) RETURNING muscle_id",
-          [sessionId, dayId, userId, muscle]
-        );
-        const muscleId = muscleRes.rows[0].muscle_id;
-        console.log("MUSCLE: ", muscle);
-
-        for (const exercise of workoutList[day]) {
-          if (exercise.bodyPart === muscle || exercise.target === muscle) {
-            const exerciseRes = await pool.query(
-              "INSERT INTO exercises (session_id, day_id, muscle_id, user_id, exercise_name, exercise_desc, sets, part, target, instructions) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING exercise_id",
-              [
-                sessionId,
-                dayId,
-                muscleId,
-                userId,
-                exercise.name,
-                exercise.description,
-                exercise.sets,
-                exercise.bodyPart,
-                exercise.target,
-                exercise.instructions,
-              ]
-            );
-            console.log("WORKOUT: ", exercise.name);
-            const exerciseId = exerciseRes.rows[0].exercise_id;
-            for (const reps of exercise.reps) {
-              await pool.query(
-                "INSERT INTO exercise_sets (exercise_id, user_id, no_of_reps, session_id) VALUES ($1, $2, $3, $4)",
-                [exerciseId, userId, reps, sessionId]
-              );
-            }
-          }
-        }
-      }
-    }
-
+      await writePlan(client, userId, session.rows[0].session_id, req.body);
+    });
     res.status(200).json({ message: "Workout saved successfully" });
   } catch (err) {
-    console.error(err);
+    console.error("Error saving workout:", err.message);
     res.status(500).json({ error: "Failed to save workout" });
   }
 };
@@ -113,6 +68,7 @@ export const getWorkoutSession = async (req, res) => {
       [sessionId, userId]
     );
     const session = sessionResult.rows[0];
+    if (!session) return res.status(404).json({ error: "Workout not found" });
 
     const daysResult = await pool.query(
       "SELECT * FROM workout_days WHERE session_id = $1 AND user_id = $2",
@@ -141,14 +97,14 @@ export const getWorkoutSession = async (req, res) => {
         selectedMuscles[dayName].push(muscle.muscle);
 
         const exercisesResult = await pool.query(
-          "SELECT * FROM exercises WHERE session_id = $1 AND user_id = $2 AND day_id = $3 AND muscle_id = $4",
+          "SELECT * FROM exercises WHERE session_id = $1 AND user_id = $2 AND day_id = $3 AND muscle_id = $4 AND archived_at IS NULL ORDER BY exercise_id",
           [sessionId, userId, day.day_id, muscle.muscle_id]
         );
         const exercises = exercisesResult.rows;
 
         for (const exercise of exercises) {
           const setsResult = await pool.query(
-            "SELECT * FROM exercise_sets WHERE exercise_id = $1 AND user_id = $2",
+            "SELECT * FROM exercise_sets WHERE exercise_id = $1 AND user_id = $2 ORDER BY reps_id",
             [exercise.exercise_id, userId]
           );
           const sets = setsResult.rows;
@@ -174,6 +130,7 @@ export const getWorkoutSession = async (req, res) => {
             bodyPart: exercise.body_part,
             equipment: exercise.equipment,
             id: exercise.exercise_id,
+            exerciseId: exercise.exercise_id,
             name: exercise.exercise_name,
             target: exercise.target,
             part: exercise.part,
@@ -213,114 +170,22 @@ export const getWorkoutSession = async (req, res) => {
 export const updateWorkout = async (req, res) => {
   const userId = req.userId;
   const sessionId = req.params.session_id;
-  const { workoutName, selectedDays, selectedMuscles, workoutList } = req.body;
-
-  const client = await pool.connect();
 
   try {
-    await client.query("BEGIN");
-
-    await client.query(
-      "UPDATE sessions SET session_name = $1 WHERE session_id = $2 AND user_id = $3",
-      [workoutName, sessionId, userId]
-    );
-
-    const existingDaysRes = await client.query(
-      "SELECT * FROM workout_days WHERE session_id = $1 AND user_id = $2",
-      [sessionId, userId]
-    );
-
-    const existingDays = existingDaysRes.rows;
-
-    for (const day of existingDays) {
-      await client.query(
-        "DELETE FROM workout_days WHERE day_id = $1 AND user_id = $2",
-        [day.day_id, userId]
+    const found = await transaction(async (client) => {
+      const updated = await client.query(
+        "UPDATE sessions SET session_name = $1 WHERE session_id = $2 AND user_id = $3",
+        [req.body.workoutName, sessionId, userId]
       );
-      await client.query(
-        "DELETE FROM day_muscles WHERE day_id = $1 AND user_id = $2",
-        [day.day_id, userId]
-      );
-      await client.query(
-        "DELETE FROM exercises WHERE day_id = $1 AND user_id = $2",
-        [day.day_id, userId]
-      );
-    }
-
-    const dayIdMap = {};
-
-    for (const dayName of selectedDays) {
-      const inserted = await client.query(
-        "INSERT INTO workout_days (session_id, user_id, day_name) VALUES ($1, $2, $3) RETURNING day_id",
-        [sessionId, userId, dayName]
-      );
-      const dayId = inserted.rows[0].day_id;
-      dayIdMap[dayName] = dayId;
-    }
-
-    for (const dayName of selectedDays) {
-      const muscles = selectedMuscles[dayName];
-      const exercises = workoutList[dayName];
-      const dayId = dayIdMap[dayName];
-
-      await client.query(
-        "DELETE FROM day_muscles WHERE day_id = $1 AND user_id = $2",
-        [dayId, userId]
-      );
-      await client.query(
-        "DELETE FROM exercises WHERE day_id = $1 AND user_id = $2",
-        [dayId, userId]
-      );
-
-      const muscleIdMap = {};
-      for (const muscle of muscles) {
-        const res = await client.query(
-          "INSERT INTO day_muscles (session_id, user_id, day_id, muscle) VALUES ($1, $2, $3, $4) RETURNING muscle_id",
-          [sessionId, userId, dayId, muscle]
-        );
-        muscleIdMap[muscle] = res.rows[0].muscle_id;
-      }
-
-      for (const ex of exercises) {
-        const muscleId =
-          muscleIdMap[ex.target] || Object.values(muscleIdMap)[0];
-        const exRes = await client.query(
-          `INSERT INTO exercises (
-            session_id, user_id, day_id, muscle_id, exercise_name,
-            exercise_desc, part, target, sets
-          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-          RETURNING exercise_id`,
-          [
-            sessionId,
-            userId,
-            dayId,
-            muscleId,
-            ex.name,
-            ex.description || ex.exercise_desc,
-            ex.part || ex.bodyPart,
-            ex.target,
-            ex.sets || "",
-          ]
-        );
-        const exerciseId = exRes.rows[0].exercise_id;
-
-        for (const rep of ex.reps) {
-          await client.query(
-            "INSERT INTO exercise_sets (user_id, exercise_id, no_of_reps, session_id) VALUES ($1, $2, $3, $4)",
-            [userId, exerciseId, rep, sessionId]
-          );
-        }
-      }
-    }
-
-    await client.query("COMMIT");
+      if (updated.rowCount === 0) return false;
+      await writePlan(client, userId, sessionId, req.body);
+      return true;
+    });
+    if (!found) return res.status(404).json({ error: "Workout not found" });
     res.status(200).json({ message: "Workout Updated Successfully" });
   } catch (err) {
-    await client.query("ROLLBACK");
     console.error("Error updating workout:", err.message);
     res.status(500).send("Server error while updating workout");
-  } finally {
-    client.release();
   }
 };
 
@@ -331,10 +196,6 @@ export const deleteSession = async (req, res) => {
   try {
     await pool.query(
       "DELETE FROM sessions WHERE session_id = $1 AND user_id = $2",
-      [sessionId, userId]
-    );
-    await pool.query(
-      "DELETE FROM workout_logs WHERE session_id = $1 AND user_id = $2",
       [sessionId, userId]
     );
     res.status(200).json({ message: "Workout saved successfully" });
@@ -349,52 +210,34 @@ export const saveWorkoutLogs = async (req, res) => {
   const userId = req.userId;
 
   const logDate = date || new Date().toISOString().split("T")[0];
-
-  console.log("PAYLOAD", logs);
+  const toNumber = (value) => (value === "" || value === undefined || value === null ? null : Number(value));
 
   try {
+    const owned = await pool.query("SELECT 1 FROM sessions WHERE session_id = $1 AND user_id = $2", [session_id, userId]);
+    if (owned.rowCount === 0) return res.status(404).json({ error: "Workout not found" });
+
     // logs structure: { muscle: { exerciseId: { setNumber: { weight, reps } } } }
-    for (const muscle in logs) {
-      console.log("PAYLOAD MUSCLE", muscle);
-      for (const exerciseId in logs[muscle]) {
-        console.log("PAYLOAD EXERCISE ID", exerciseId);
-        for (const setNumber in logs[muscle][exerciseId]) {
-          console.log("PAYLOAD SETNUMBER", setNumber);
-
-          const setData = logs[muscle][exerciseId][setNumber];
-          console.log("PAYLOAD SET DATA", setData);
-
-          const weight = setData.weight ? parseInt(setData.weight, 10) : null;
-          const reps = setData.reps ? parseInt(setData.reps, 10) : null;
-
-          console.log("WEIGHT:", weight, "REPS:", reps);
-
-          await pool.query(
-            `INSERT INTO workout_logs
-              (session_id, user_id, workout_date, day_name, muscle, exercise_id, set_number, weight, reps, log_date)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-             ON CONFLICT (session_id, log_date, exercise_id, set_number)
-             DO UPDATE SET weight = EXCLUDED.weight, reps = EXCLUDED.reps`,
-            [
-              session_id,
-              userId,
-              date,
-              dayName,
-              muscle,
-              parseInt(exerciseId, 10),
-              parseInt(setNumber, 10),
-              weight,
-              reps,
-              logDate,
-            ]
-          );
+    await transaction(async (client) => {
+      for (const [muscle, byExercise] of Object.entries(logs ?? {})) {
+        for (const [exerciseId, bySet] of Object.entries(byExercise)) {
+          for (const [setNumber, set] of Object.entries(bySet)) {
+            await client.query(
+              `INSERT INTO workout_logs
+                (session_id, user_id, day_name, muscle, exercise_id, set_number, weight, reps, log_date)
+               SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9
+               WHERE EXISTS (SELECT 1 FROM exercises WHERE exercise_id = $5 AND session_id = $1)
+               ON CONFLICT (session_id, log_date, exercise_id, set_number)
+               DO UPDATE SET weight = EXCLUDED.weight, reps = EXCLUDED.reps`,
+              [session_id, userId, dayName, muscle, Number(exerciseId), Number(setNumber), toNumber(set.weight), toNumber(set.reps), logDate]
+            );
+          }
         }
       }
-    }
+    });
 
     res.status(200).json({ message: "Workout logs saved successfully" });
   } catch (err) {
-    console.error("Error saving workout logs", err);
+    console.error("Error saving workout logs:", err.message);
     res.status(500).json({ error: "Failed to save workout logs" });
   }
 };

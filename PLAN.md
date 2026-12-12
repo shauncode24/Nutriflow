@@ -7,6 +7,7 @@
 - Do the phases in order. A phase is finished only when its "Done when" checks pass.
 - **Never commit.** All commits are made manually by the repository owner. Coding agents leave their changes uncommitted and say what changed.
 - **Never create a branch.** Work on whichever branch is already checked out.
+- **End each phase with a commit message.** The report for a finished phase includes a ready-to-use message for the owner's manual commit.
 - No new features before Phase 4 is done.
 - Never commit secrets, database dumps or the INDB spreadsheets.
 

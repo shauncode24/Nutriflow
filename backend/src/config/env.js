@@ -18,6 +18,9 @@ if (missing.length > 0) {
 export const env = Object.freeze({
   port: Number(process.env.PORT) || 5000,
   databaseUrl: process.env.DATABASE_URL,
+  // Unpooled connection, used by the scripts in db/.
+  directDatabaseUrl: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL,
+  localDatabaseUrl: process.env.LOCAL_DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
   geminiApiKey: process.env.GEMINI_API_KEY,
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",

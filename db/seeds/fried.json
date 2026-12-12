@@ -1,0 +1,21 @@
+{
+  "note": "A recipe listing 100 ml/g or more of one fat or oil is treated as deep-fried, except these, where the fat is eaten (cakes, halwas, pickles, dressings).",
+  "notFried": [
+    "ASC266",
+    "ASC423",
+    "ASC507",
+    "ASC509",
+    "BFP003",
+    "BFP310",
+    "BFP312",
+    "BFP597",
+    "BFP601",
+    "OSR014",
+    "OSR020",
+    "OSR026",
+    "OSR049",
+    "OSR081",
+    "OSR125",
+    "OSR127"
+  ]
+}

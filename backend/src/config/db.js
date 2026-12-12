@@ -1,6 +1,9 @@
-import { Pool } from "pg";
+import pg from "pg";
 import { env } from "./env.js";
 
-const pool = new Pool({ connectionString: env.databaseUrl });
+// NUMERIC columns arrive as numbers, not strings.
+pg.types.setTypeParser(1700, Number);
+
+const pool = new pg.Pool({ connectionString: env.databaseUrl });
 
 export default pool;

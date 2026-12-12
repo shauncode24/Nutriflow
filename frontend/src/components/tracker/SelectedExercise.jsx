@@ -2,10 +2,7 @@ import SetReps from "./SetsReps";
 import { useState } from "react";
 
 export default function SelectedExercise(props) {
-  const fixedString = props.exercise.instructions
-    .replace(/^\{/, "[")
-    .replace(/\}$/, "]");
-  const instructions = JSON.parse(fixedString);
+  const instructions = props.exercise.instructions ?? [];
 
   const [info, setInfo] = useState();
 

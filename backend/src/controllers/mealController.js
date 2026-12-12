@@ -1,72 +1,40 @@
 import pool from "../config/db.js";
+import { transaction } from "../config/transaction.js";
 import { foods } from "./foodController.js";
 
 export const addMeal = async (req, res) => {
   try {
     const userId = req.userId;
-    const { calories, proteins, carbs, fats, selectedPlanId, planName } =
-      req.body;
+    const { selectedPlanId, planName } = req.body;
+    const drafts = foods[userId] ?? [];
 
-    console.log("Received selectedPlanId:", selectedPlanId);
+    const found = await transaction(async (client) => {
+      let planId = selectedPlanId;
+      if (planId !== undefined && planId !== null) {
+        const updated = await client.query(
+          "UPDATE meal_plans SET plan_name = $1 WHERE id = $2 AND user_id = $3",
+          [planName, planId, userId]
+        );
+        if (updated.rowCount === 0) return false;
+      } else {
+        const created = await client.query(
+          "INSERT INTO meal_plans (user_id, plan_name) VALUES ($1, $2) RETURNING id",
+          [userId, planName]
+        );
+        planId = created.rows[0].id;
+      }
 
-    const plansResult = await pool.query(
-      "SELECT plans FROM login WHERE id = $1",
-      [userId]
-    );
-    const maxMealResult = await pool.query(
-      "SELECT MAX(meal_id) FROM individualmeals WHERE user_id = $1",
-      [userId]
-    );
-
-    let noOfMeals = (plansResult.rows[0]?.plans || 0) + 1;
-    let noOfIndividualMeals = maxMealResult.rows[0]?.max || 0;
-
-    if (selectedPlanId !== undefined && selectedPlanId !== null) {
-      await pool.query(
-        "UPDATE individualmeals SET calories = $1, proteins = $2, carbs = $3, fats = $4, plan_name = $5 WHERE meal_id = $6 AND user_id = $7",
-        [calories, proteins, carbs, fats, planName, selectedPlanId, userId]
-      );
-      console.log("userid mealid", userId, selectedPlanId);
-      console.log("in the condition");
-    } else {
-      await pool.query(
-        "INSERT INTO individualmeals(user_id, meal_id, calories, proteins, carbs, fats, plan_name) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-        [userId, noOfMeals - 1, calories, proteins, carbs, fats, planName]
-      );
-
-      await pool.query("UPDATE login SET plans = $1 WHERE id = $2", [
-        noOfMeals,
-        userId,
-      ]);
-    }
-
-    if (foods[userId] && Array.isArray(foods[userId])) {
-      const targetPlanId =
-        selectedPlanId !== undefined && selectedPlanId !== null
-          ? selectedPlanId
-          : noOfMeals - 1;
-      for (const item of foods[userId]) {
-        await pool.query(
-          "INSERT INTO meals(user_id, plan_id, meal_type, food, calories, fats, proteins, carbs, quantity, quantity_unit) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)",
-          [
-            userId,
-            targetPlanId,
-            item.meal_type,
-            item.food,
-            item.calories,
-            item.fats,
-            item.proteins,
-            item.carbs,
-            item.quantity,
-            item.quantity_unit,
-          ]
+      for (const item of drafts) {
+        await client.query(
+          "INSERT INTO meal_items (plan_id, meal_type, food, calories, fats, proteins, carbs, quantity, quantity_unit) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
+          [planId, item.meal_type, item.food, item.calories, item.fats, item.proteins, item.carbs, item.quantity, item.quantity_unit]
         );
       }
-    }
+      return true;
+    });
 
+    if (!found) return res.status(404).json({ error: "Plan not found" });
     foods[userId] = [];
-    console.log(`In memory data deleted: ${foods[userId]}`);
-
     res.status(200).json({ message: "Meal added successfully" });
   } catch (err) {
     console.error("Add meal error:", err.message);
@@ -76,13 +44,10 @@ export const addMeal = async (req, res) => {
 
 export const getPlans = async (req, res) => {
   try {
-    const userId = req.userId;
-
     const result = await pool.query(
-      "SELECT * FROM individualmeals WHERE user_id = $1",
-      [userId]
+      "SELECT id AS meal_id, plan_name, created_at, calories, proteins, carbs, fats FROM meal_plan_totals WHERE user_id = $1 ORDER BY id",
+      [req.userId]
     );
-
     res.json(result.rows);
   } catch (err) {
     console.error("Get plans error:", err.message);
@@ -95,31 +60,18 @@ export const getPlan = async (req, res) => {
     const userId = req.userId;
     const { planId } = req.params;
 
-    const result = await pool.query(
-      "SELECT * FROM meals WHERE plan_id = $1 AND user_id = $2",
+    const plan = await pool.query(
+      "SELECT plan_name FROM meal_plans WHERE id = $1 AND user_id = $2",
       [planId, userId]
     );
+    if (plan.rowCount === 0) return res.status(404).json({ error: "Plan not found" });
 
-    const rows = result.rows;
-
-    let planName = await pool.query(
-      "SELECT plan_name FROM individualmeals WHERE meal_id = $1",
-      [planId]
-    );
-    planName = planName.rows[0].plan_name;
+    const items = await pool.query("SELECT * FROM meal_items WHERE plan_id = $1 ORDER BY id", [planId]);
 
     // Clear any existing draft foods to avoid confusion
-    if (foods[userId]) {
-      delete foods[userId];
-      console.log(
-        `Cleared any existing draft foods for user ${userId} when loading plan ${planId}`
-      );
-    }
+    delete foods[userId];
 
-    console.log(
-      `Returning existing plan ${planId} data directly from DB (not populating memory)`
-    );
-    res.status(200).json({ items: rows, name: planName });
+    res.status(200).json({ items: items.rows, name: plan.rows[0].plan_name });
   } catch (err) {
     console.error("Get plan error:", err.message);
     res.status(500).json({ error: "Failed to get plan" });
@@ -128,19 +80,8 @@ export const getPlan = async (req, res) => {
 
 export const deletePlan = async (req, res) => {
   try {
-    const userId = req.userId;
     const { index } = req.body;
-    console.log("todelete: ", index);
-
-    await pool.query(
-      "DELETE FROM individualmeals WHERE meal_id = $1 AND user_id = $2",
-      [index, userId]
-    );
-    await pool.query(
-      "DELETE FROM meals WHERE plan_id = $1 AND user_id = $2",
-      [index, userId]
-    );
-
+    await pool.query("DELETE FROM meal_plans WHERE id = $1 AND user_id = $2", [index, req.userId]);
     res.status(200).json({ message: "Plan deleted" });
   } catch (err) {
     console.error("Delete plan error:", err.message);
