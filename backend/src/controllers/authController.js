@@ -1,61 +1,47 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import pool from "../config/db.js";
-import { env } from "../config/env.js";
+import { startSession, endSession } from "../middleware/auth.js";
+
+const WRONG_CREDENTIALS = "Wrong username or password.";
+// Compared against when the username is unknown, so both failures take as long.
+const DUMMY_HASH = bcrypt.hashSync("no such user", 10);
 
 export const register = async (req, res) => {
+  const { username, pass } = req.valid.body;
+  const hash = await bcrypt.hash(pass, 10);
+
   try {
-    const { username, pass } = req.body;
-
-    if (!username || !pass) {
-      return res
-        .status(400)
-        .json({ message: "Username and password are required" });
-    }
-
-    const hashedPassword = await bcrypt.hash(pass, 10);
-
-    await pool.query(
-      "INSERT INTO users (username, password_hash) VALUES ($1, $2)",
-      [username, hashedPassword]
-    );
-
-    res.status(201).json({ message: "User registered successfully" });
-  } catch (err) {
-    console.error("Registration error:", err);
-    res.status(500).json({ message: "Error registering user" });
+    await pool.query("INSERT INTO users (username, password_hash) VALUES ($1, $2)", [username, hash]);
+  } catch (error) {
+    // unique_violation
+    if (error.code === "23505") return res.status(409).json({ error: "That username is already taken." });
+    throw error;
   }
+  res.status(201).json({ message: "User registered successfully" });
 };
 
 export const login = async (req, res) => {
-  try {
-    const { username, pass } = req.body;
+  const { username, pass } = req.valid.body;
+  const { rows } = await pool.query("SELECT id, username, password_hash FROM users WHERE username = $1", [username]);
+  const user = rows[0];
 
-    if (!username || !pass) {
-      return res
-        .status(400)
-        .json({ message: "Username and password are required" });
-    }
+  const valid = await bcrypt.compare(pass, user?.password_hash ?? DUMMY_HASH);
+  if (!user || !valid) return res.status(401).json({ error: WRONG_CREDENTIALS });
 
-    const users = await pool.query("SELECT * FROM users WHERE username = $1", [
-      username,
-    ]);
+  startSession(res, user.id);
+  res.json({ name: user.username });
+};
 
-    if (users.rows.length === 0) {
-      return res.status(401).json({ message: "Invalid username" });
-    }
-
-    const valid = await bcrypt.compare(pass, users.rows[0].password_hash);
-    if (valid) {
-      const token = jwt.sign({ username: users.rows[0].id }, env.jwtSecret, {
-        expiresIn: "1h",
-      });
-      res.json({ token });
-    } else {
-      return res.status(401).json({ error: "Invalid password" });
-    }
-  } catch (err) {
-    console.error("Login error:", err);
-    res.status(500).json({ error: "Login failed" });
+export const me = async (req, res) => {
+  const { rows } = await pool.query("SELECT id, username FROM users WHERE id = $1", [req.userId]);
+  if (!rows[0]) {
+    endSession(res);
+    return res.status(401).json({ error: "Please sign in." });
   }
+  res.json({ id: rows[0].id, name: rows[0].username });
+};
+
+export const logout = (req, res) => {
+  endSession(res);
+  res.json({ message: "Signed out" });
 };

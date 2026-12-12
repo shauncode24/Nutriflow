@@ -8,16 +8,25 @@ import {
   deleteSession,
   saveWorkoutLogs,
 } from "../controllers/workoutController.js";
-import { verifyToken } from "../middleware/auth.js";
+import { requireAuth } from "../middleware/auth.js";
+import { searchLimit } from "../middleware/rateLimit.js";
+import { validate } from "../middleware/validate.js";
+import * as schemas from "../validators/schemas.js";
 
 const router = express.Router();
+const params = schemas.sessionParams;
 
-router.get("/getexercise", getExercise);
-router.post("/addworkout", verifyToken, addWorkout);
-router.get("/getworkouts", verifyToken, getWorkouts);
-router.get("/getworkoutsession/:session_id", verifyToken, getWorkoutSession);
-router.put("/updateworkout/:session_id", verifyToken, updateWorkout);
-router.delete("/deletesession/:session_id", verifyToken, deleteSession);
-router.post("/saveworkoutlogs", verifyToken, saveWorkoutLogs);
+router.get("/getexercise", requireAuth, searchLimit, validate({ query: schemas.exerciseQuery }), getExercise);
+router.post("/addworkout", requireAuth, validate({ body: schemas.workout }), addWorkout);
+router.get("/getworkouts", requireAuth, getWorkouts);
+router.get(
+  "/getworkoutsession/:session_id",
+  requireAuth,
+  validate({ params, query: schemas.sessionQuery }),
+  getWorkoutSession
+);
+router.put("/updateworkout/:session_id", requireAuth, validate({ params, body: schemas.workout }), updateWorkout);
+router.delete("/deletesession/:session_id", requireAuth, validate({ params }), deleteSession);
+router.post("/saveworkoutlogs", requireAuth, validate({ body: schemas.workoutLogs }), saveWorkoutLogs);
 
 export default router;

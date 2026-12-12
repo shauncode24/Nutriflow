@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { logoutUser } from "../../api/authApi";
 
 function Avatar({ username }) {
   return (
@@ -15,6 +17,17 @@ function Sidebar(props) {
   const [isMobile, setIsMobile] = useState(
     window.matchMedia("(max-width: 767px)").matches
   );
+
+  const navigate = useNavigate();
+
+  const signOut = async () => {
+    try {
+      await logoutUser();
+      navigate("/login");
+    } catch {
+      alert("Could not sign out. Please try again.");
+    }
+  };
 
   useEffect(() => {
     const handleMobileChange = (e) => setIsMobile(e.matches);
@@ -39,6 +52,9 @@ function Sidebar(props) {
 
         <div className="main-default user-icon-div">
           <Avatar username={props.user} /> {props.user}
+          <button type="button" className="main-default sign-out" onClick={signOut}>
+            Sign out
+          </button>
         </div>
       </div>
     </>

@@ -357,3 +357,14 @@ a {
     color: black;
   }
 }
+
+.main-default.sign-out {
+  margin-left: 12px;
+  padding: 4px 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}

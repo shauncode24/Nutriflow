@@ -22,6 +22,7 @@ export const env = Object.freeze({
   directDatabaseUrl: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL,
   localDatabaseUrl: process.env.LOCAL_DATABASE_URL,
   jwtSecret: process.env.JWT_SECRET,
+  appOrigin: process.env.APP_ORIGIN || "http://localhost:3000",
   geminiApiKey: process.env.GEMINI_API_KEY,
   geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",
   rapidApiKey: process.env.RAPIDAPI_KEY,

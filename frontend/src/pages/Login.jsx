@@ -19,26 +19,23 @@ function Login() {
         alert("Passwords do not match!");
         return;
       }
-      const res = await registerUser(username, pass);
+      await registerUser(username, pass);
       alert("Successfully Registered. Press Login to Continue");
-      console.log(res);
       setIsSignup(false);
       setConfirmPass("");
       navigate("/login");
     } catch (err) {
-      console.error(err);
+      // The error object holds the request body, so it is not logged.
+      alert(err.response?.data?.error || "Could not create the account. Please try again.");
     }
   };
 
   const login = async () => {
     try {
-      const res = await loginUser(username, pass);
-      localStorage.setItem("token", res.token);
-      console.log(res);
+      await loginUser(username, pass);
       navigate("/main");
     } catch (err) {
-      console.error(err);
-      alert("fail");
+      alert(err.response?.data?.error || "Could not sign in. Please try again.");
     }
   };
 

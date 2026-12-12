@@ -8,12 +8,12 @@ const { default: app } = await import("../src/app.js");
 
 describe("API wiring", () => {
   it("serves routes under /api", async () => {
-    await request(app).get("/api/register").expect(200);
-    await request(app).get("/register").expect(404);
+    await request(app).post("/api/auth/logout").expect(200);
+    await request(app).post("/auth/logout").expect(404);
   });
 
   it("rejects protected routes without a token", async () => {
-    for (const path of ["/api/plans", "/api/getworkouts", "/api/getusername"]) {
+    for (const path of ["/api/plans", "/api/getworkouts", "/api/auth/me"]) {
       await request(app).get(path).expect(401);
     }
   });

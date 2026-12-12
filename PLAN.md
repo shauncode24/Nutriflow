@@ -7,7 +7,8 @@
 - Do the phases in order. A phase is finished only when its "Done when" checks pass.
 - **Never commit.** All commits are made manually by the repository owner. Coding agents leave their changes uncommitted and say what changed.
 - **Never create a branch.** Work on whichever branch is already checked out.
-- **End each phase with a commit message.** The report for a finished phase includes a ready-to-use message for the owner's manual commit.
+- **End each phase with a commit message.** The report for a finished phase includes a short, ready-to-use message for the owner's manual commit.
+- **End each phase with a handover.** The report also includes a ready-to-paste prompt for starting a new chat: the project in one line, these rules, what is done and committed, what is uncommitted, the next phase, known issues and the owner's open tasks.
 - No new features before Phase 4 is done.
 - Never commit secrets, database dumps or the INDB spreadsheets.
 
@@ -164,7 +165,7 @@ Source: <https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB->. Put `
 | 2.1 | **Ownership everywhere.** Every query filters by the signed-in user. Insights and plan names currently leak across users. Workout logs can be overwritten by another user. Return 404 for other people's records |
 | 2.2 | Sign-in with an `httpOnly`, `Secure`, `SameSite=Lax` cookie, 7-day expiry, plus `/auth/me` and logout. Stop storing tokens in `localStorage` or the database |
 | 2.3 | Validate every body, parameter and query with `zod`. Protect `/getexercise` and allow only known muscle names |
-| 2.4 | `helmet`, CORS limited to `APP_ORIGIN`, request size limit, rate limits on sign-in, register, search and insights |
+| 2.4 | `helmet`, CORS limited to `APP_ORIGIN`, request size limit, rate limits on sign-in, register, search and insights (and on AI food estimates, added in 3.1a) |
 | 2.5 | Password minimum of 8 characters, one generic "wrong username or password" message, clear "username taken" message |
 | 2.6 | Remove all logging of the database URL, tokens and hashes. Add one error handler that hides internals |
 
@@ -179,6 +180,39 @@ Source: <https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB->. Put `
 - Remove the in-memory drafts (`/addfood`, `/clearfoods`). The browser holds the unsaved plan and keeps a copy in `localStorage`; saving sends the whole plan in one transaction and the server recalculates nutrients.
 - Autocomplete instead of free text; units come from the chosen food (its serving, or grams).
 - Fix: form clearing after failed validation; renaming a food not saving; decimal quantities.
+
+### 3.1a AI fallback for missing foods
+
+The `foods` table grows as people use it: look in the database first, ask Gemini only for what is missing, save the answer, and reuse it from then on.
+
+**The user never sees that AI is involved.** There is no extra button, AI wording or AI badge: a missing food simply takes a moment longer to appear.
+
+**Flow**
+1. While the user types, search the database only (`GET /foods/search`). No AI calls.
+2. When they submit (Enter or Add) without picking a suggestion, the app calls `POST /foods/resolve`.
+3. The server normalises the text (case, spaces) and looks for a **confident match**: an exact name or alias, or a food whose name or aliases contain every word typed. Loose fuzzy matches do not count.
+4. Confident match: return it. Otherwise call Gemini with a response schema, using the `@google/genai` client (set up here and reused by insights).
+5. Validate, save, and return the food in the same shape as any search result. The screen shows "Searching…" throughout, and the user confirms the food and quantity as usual.
+
+**What Gemini returns:** `is_food`, canonical name, aliases (English and local), per-100g kcal, protein, carbs, fat and fibre, serving unit and serving grams. The server calculates the per-serving values itself. One dish per request; splitting "2 roti and dal" is Phase 5.
+
+**Validate before saving.** Reject, and save nothing, when:
+- `is_food` is false, or a required value is missing;
+- any value is negative, protein + carbs + fat + fibre exceeds 100 g per 100 g, or kcal exceeds 900 per 100 g;
+- kcal differs from `4P + 4C + 9F` by more than 20% (skip this check below 30 kcal);
+- serving grams fall outside 1–1000.
+
+**No duplicates.** If the canonical name or an alias already exists, add the user's wording as an alias of that food and return it. A unique index on the normalised name covers two people asking at once.
+
+**Trust and abuse**
+- Migration `005` adds to `foods`: `normalized_name` (unique), `status` (`verified` or `ai_estimate`), `created_by` and `created_at`. AI rows get `source = 'AI'`, an `AI-` code and `is_estimated = true`.
+- `source` and `status` stay on the server and are never sent to the browser. AI foods carry the same "Estimated" label as corrected deep-fried dishes, so users still know the figures are approximate. Verified foods rank above AI ones.
+- A "Looks wrong" button on estimated foods records a report and hides that food from search until reviewed. Saved plans keep their own nutrient snapshot, so later corrections do not change them.
+- Signed-in users only, text up to 80 characters, a daily limit per user. Treat the text as data in the prompt, and send no personal details.
+- Record rejected queries in a `food_lookups` table, so the same text does not call the AI again and failures can be reviewed.
+- The importer only updates its own INDB and USDA rows, never AI ones.
+
+**If nothing can be returned** (rejected, failed or timed out): say "We couldn't find that food. Check the spelling or try another name.", with no mention of AI, and keep the rest of the plan editor working.
 
 ### 3.2 AI insights
 - Current Flash model with `@google/genai` and a response schema.
@@ -204,7 +238,7 @@ Source: <https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB->. Put `
 - Real sidebar navigation.
 - Remove until built: "Continue With Google", "Pause", "Active Plan", "Desc", the Custom meal page and the Wellness card.
 
-**Done when:** the full journey works against Neon: register, sign in, create a plan, edit it, view insights, delete it, create a workout, log two days, edit the workout, see history intact, sign out.
+**Done when:** the full journey works against Neon: register, sign in, create a plan, edit it, view insights, delete it, create a workout, log two days, edit the workout, see history intact, sign out. A food missing from the database appears on submit with no sign of AI, and is found by ordinary search afterwards without a second AI call; non-food text saves nothing.
 
 ---
 
@@ -236,7 +270,7 @@ Source: <https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB->. Put `
 | **Complete my plate** | Suggests real Indian dishes that fill today's remaining protein, fibre or iron |
 | **Training-aware targets** | Leg day and rest day get different targets from your own workout plan |
 | **Desi swaps** | "Fewer calories, same meal slot": compares a dish with similar ones |
-| **Type it as you say it** | "2 roti, ek katori dal" becomes diary entries. Gemini only matches foods; all numbers come from the database, and you confirm before saving |
+| **Type it as you say it** | "2 roti, ek katori dal" becomes diary entries. Gemini splits the sentence and matches foods; numbers come from the database (missing foods go through 3.1a), and you confirm before saving |
 | **My katori** | Set your own bowl and roti sizes so portions match your kitchen |
 | **Diet filters** | Vegetarian, egg, vegan, Jain, fasting. Derived from recipe ingredients, then reviewed |
 | **Progressive overload coach** | Suggests the next weight or reps from logged sets |
@@ -270,5 +304,5 @@ Write `README.md` last and test every command on a fresh clone. It must contain,
 6. **Environment variables:** name, purpose, required or optional, where to get it.
 7. **Scripts**, **project layout** and **tests**.
 8. **Deployment** steps.
-9. **Data and accuracy:** INDB and USDA attribution, licence status, which values are estimates, and that this is not medical advice.
+9. **Data and accuracy:** INDB and USDA attribution, licence status, which values are estimates (including, for developers, that missing foods are filled in by AI, and how to review reports), and that this is not medical advice.
 10. **Troubleshooting:** slow first request (Neon waking), failed connection, missing environment value, empty food search.

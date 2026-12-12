@@ -1,13 +1,12 @@
 import axios from "axios";
 
+// Sign-in is an httpOnly cookie, which the browser sends by itself.
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
+  withCredentials: true,
 });
 
-client.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
+// Earlier versions kept the token here.
+localStorage.removeItem("token");
 
 export default client;
