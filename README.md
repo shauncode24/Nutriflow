@@ -66,7 +66,8 @@ All are read from `.env` at the repository root.
 | `npm run test:e2e` | Builds, then runs the browser tests |
 | `npm run db:migrate` | Applies new migrations |
 | `npm run db:import-foods` | Imports the foods. Safe to run again |
-| `npm run db:import-exercises` | Imports the exercises from `db/seeds/exercises.json`. Safe to run again |
+| `npm run db:import-exercises` | Replaces the exercise catalogue with `db/seeds/exercises.json`. Safe to run again |
+| `npm run gifs:check` | Lists the GIF file name for each exercise and which are missing |
 | `npm run db:check-backup` | Dumps the database and checks that it restores (needs Docker) |
 
 ## Tests
@@ -125,7 +126,7 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
 - **My katori** sets the weight of servings measured in bowls and in rotis or chapatis. It applies from then on, not to food already saved.
 - Iron is unknown for foods filled in by AI and for custom foods where it was left empty. The diary says how many entries its iron total leaves out.
 - **Complete my plate** suggests only INDB dishes whose calories and macros agree. It does not filter by diet (vegetarian and so on), and INDB includes some non-Indian dishes.
-- Exercise descriptions and instructions are written manually. There are no exercise images.
+- Exercise descriptions and instructions are written manually. Exercise GIFs are optional: put them in `frontend/public/exercises/`, named as `npm run gifs:check` lists them.
 - NutriFlow is not medical advice.
 
 ## Troubleshooting

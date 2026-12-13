@@ -307,3 +307,9 @@
     width: 100%;
   }
 }
+
+:where(.page-tracker) .exercise-gif {
+  width: 100%;
+  max-width: 260px;
+  align-self: center;
+}

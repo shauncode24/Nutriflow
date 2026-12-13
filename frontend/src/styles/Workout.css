@@ -540,7 +540,14 @@
 :where(.page-workout) .exercise-img-div {
   height: fit-content;
   width: fit-content;
-  background-color: #333;
+  flex-shrink: 0;
+}
+
+:where(.page-workout) .exercise-gif {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  background: white;
 }
 
 :where(.page-workout) .row-1 {

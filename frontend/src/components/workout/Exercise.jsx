@@ -1,10 +1,18 @@
+import ExerciseGif from "./ExerciseGif";
+
 export default function Exercise(props) {
   return (
     <div className="default exercise-div">
       <div className="default exercise-img-div">
-        <div className="exercise-placeholder" aria-hidden="true">
-          🏋️
-        </div>
+        <ExerciseGif
+          key={props.exercise}
+          name={props.exercise}
+          fallback={
+            <div className="exercise-placeholder" aria-hidden="true">
+              🏋️
+            </div>
+          }
+        />
       </div>
       <div className="default row-1">
         <div className="default exercise-heading">

@@ -1,5 +1,6 @@
 // npm run db:import-exercises
-// Loads db/seeds/exercises.json into the exercise_catalog table. Safe to run again.
+// Replaces the exercise_catalog table with db/seeds/exercises.json. Safe to run again.
+// Saved workouts keep their own copy of each exercise, so they do not change.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -27,16 +28,17 @@ for (const entry of entries) {
 const client = new pg.Client({ connectionString: env.directDatabaseUrl });
 await client.connect();
 try {
+  // In one transaction, so the planner never sees an empty list and a failure changes nothing.
+  await client.query("BEGIN");
+  await client.query("DELETE FROM exercise_catalog");
   await client.query(
     `INSERT INTO exercise_catalog (name, body_part, target, equipment, difficulty, description, instructions)
      SELECT name, "bodyPart", target, equipment, difficulty, description, instructions
      FROM jsonb_to_recordset($1) AS entry
-       (name text, "bodyPart" text, target text, equipment text, difficulty text, description text, instructions jsonb)
-     ON CONFLICT (name) DO UPDATE SET
-       body_part = EXCLUDED.body_part, target = EXCLUDED.target, equipment = EXCLUDED.equipment,
-       difficulty = EXCLUDED.difficulty, description = EXCLUDED.description, instructions = EXCLUDED.instructions`,
+       (name text, "bodyPart" text, target text, equipment text, difficulty text, description text, instructions jsonb)`,
     [JSON.stringify([...byName.values()])]
   );
+  await client.query("COMMIT");
   console.log(`Imported ${byName.size} exercises. Skipped ${incomplete} incomplete and ${repeated} repeated.`);
 } finally {
   await client.end();

@@ -1,4 +1,5 @@
 import SetReps from "./SetsReps";
+import ExerciseGif from "../workout/ExerciseGif";
 import { useState } from "react";
 
 export default function SelectedExercise({ exercise, values, onChange }) {
@@ -22,6 +23,7 @@ export default function SelectedExercise({ exercise, values, onChange }) {
       {info && (
         <div className="default-tracker steps">
           <span className="title">How to Perform:</span>
+          <ExerciseGif key={exercise.name} name={exercise.name} />
           {instructions.length === 0 && <p className="default-tracker">No instructions for this exercise.</p>}
           {instructions.map((step, i) => (
             <p key={i} className="default-tracker">
