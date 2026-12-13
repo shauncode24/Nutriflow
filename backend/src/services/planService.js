@@ -1,21 +1,18 @@
 import pool from "../config/db.js";
 import { HttpError } from "../config/httpError.js";
-import { toPublicFood } from "./foodService.js";
+import { getFoods, toPublicFood } from "./foodService.js";
+import { amountsFor, round } from "./nutrients.js";
 
 const NUTRIENTS = ["calories", "proteins", "carbs", "fats"];
-const round = (value) => Math.round(value * 100) / 100;
 
-// Nutrients for a quantity of a food, in grams or in the food's own serving.
+// The figures a plan keeps for a quantity of a food.
 export function nutrientsFor(food, quantity, unit) {
-  const { per100g, serving, servingUnit, name } = toPublicFood(food);
-  const basis = unit === "g" ? per100g : unit === servingUnit ? serving : null;
-  if (!basis) throw new HttpError(400, `${name} can't be measured in ${unit}.`);
-  const factor = unit === "g" ? quantity / 100 : quantity;
-  return Object.fromEntries(NUTRIENTS.map((key) => [key, round((basis[key] ?? 0) * factor)]));
+  const amounts = amountsFor(food, quantity, unit);
+  return Object.fromEntries(NUTRIENTS.map((key) => [key, amounts[key]]));
 }
 
 // Works out the row to store for one item. `old` is the saved row it replaces, if any.
-async function toRow(client, item, old) {
+async function toRow(client, userId, item, old) {
   const foodId = item.foodId ?? old?.food_id ?? null;
   const base = { meal_type: item.mealType, quantity: item.quantity, quantity_unit: item.unit };
 
@@ -24,9 +21,10 @@ async function toRow(client, item, old) {
     return { ...old, ...base };
   }
   if (foodId !== null) {
-    const { rows } = await client.query("SELECT * FROM foods WHERE id = $1", [foodId]);
-    if (!rows[0]) throw new HttpError(400, "One of these foods no longer exists. Remove it and add it again.");
-    return { ...base, food_id: foodId, food: rows[0].name, ...nutrientsFor(rows[0], item.quantity, item.unit) };
+    const food = (await getFoods(userId, [foodId], client)).get(foodId);
+    // Gone, or someone else's own food: the two look the same from here.
+    if (!food) throw new HttpError(404, "One of these foods no longer exists. Remove it and add it again.");
+    return { ...base, food_id: foodId, food: food.name, ...nutrientsFor(food, item.quantity, item.unit) };
   }
   // Items saved before the food database have no food to recalculate from, so they are scaled.
   if (old && item.unit === old.quantity_unit) {
@@ -38,7 +36,7 @@ async function toRow(client, item, old) {
 
 const COLUMNS = ["meal_type", "food", "food_id", "quantity", "quantity_unit", ...NUTRIENTS];
 
-export async function saveItems(client, planId, items) {
+export async function saveItems(client, userId, planId, items) {
   const saved = await client.query("SELECT * FROM meal_items WHERE plan_id = $1", [planId]);
   const existing = new Map(saved.rows.map((row) => [row.id, row]));
   const kept = [];
@@ -50,7 +48,7 @@ export async function saveItems(client, planId, items) {
       // Unknown, someone else's, or listed twice.
       if (!old || kept.includes(item.id)) throw new HttpError(404, "Food not found");
     }
-    const row = await toRow(client, item, old);
+    const row = await toRow(client, userId, item, old);
     const values = COLUMNS.map((column) => row[column]);
 
     if (old) {
@@ -83,9 +81,7 @@ export async function loadPlan(planId, userId) {
   if (!plan) return null;
 
   const items = (await pool.query("SELECT * FROM meal_items WHERE plan_id = $1 ORDER BY id", [planId])).rows;
-  const ids = items.map((item) => item.food_id).filter((id) => id !== null);
-  const foods = (await pool.query("SELECT * FROM foods WHERE id = ANY($1::int[])", [ids])).rows;
-  const byId = new Map(foods.map((food) => [food.id, toPublicFood(food)]));
+  const foods = await getFoods(userId, items.map((item) => item.food_id));
 
   return {
     ...plan,
@@ -100,7 +96,7 @@ export async function loadPlan(planId, userId) {
       proteins: item.proteins,
       carbs: item.carbs,
       fats: item.fats,
-      food: byId.get(item.food_id) ?? null,
+      food: foods.has(item.food_id) ? toPublicFood(foods.get(item.food_id)) : null,
     })),
   };
 }

@@ -7,9 +7,11 @@ import DietPlan from "../src/pages/DietPlan";
 import { UserContext } from "../src/hooks/useUser";
 import { createPlan, fetchPlans } from "../src/api/mealApi";
 import { searchFoods } from "../src/api/foodApi";
+import { fetchSavedMeals } from "../src/api/savedMealApi";
 
 vi.mock("../src/api/mealApi");
 vi.mock("../src/api/foodApi");
+vi.mock("../src/api/savedMealApi");
 
 const DAL = {
   id: 7,
@@ -68,6 +70,25 @@ describe("saving a plan", () => {
     expect(await screen.findByText("Try later.")).toBeTruthy();
     expect(screen.getByRole("textbox", { name: "Plan name" }).value).toBe("Weekday");
     expect(JSON.parse(localStorage.getItem(DRAFT_KEY)).items).toHaveLength(1);
+  });
+
+  it("adds every food of a saved meal as items that can still be changed", async () => {
+    const item = { foodId: 7, name: "Toor dal", quantity: 2, unit: "bowl", food: DAL, calories: 360 };
+    fetchSavedMeals.mockResolvedValue([{ id: 3, name: "Usual", items: [item, { ...item, quantity: 1 }] }]);
+    createPlan.mockResolvedValue({});
+    const user = open();
+    await user.click(screen.getByRole("button", { name: "+ Add a New Plan" }));
+    await user.type(screen.getByRole("textbox", { name: "Plan name" }), "From a meal");
+    await user.selectOptions(await screen.findByRole("combobox", { name: "Saved meal for Lunch" }), "3");
+    await user.click(screen.getAllByRole("button", { name: "Add meal" })[1]);
+    expect(screen.getAllByRole("button", { name: "✏️" })).toHaveLength(2);
+    await user.click(screen.getByRole("button", { name: "Save Diet Plan" }));
+
+    const sent = { foodId: 7, mealType: "Lunch", unit: "bowl" };
+    expect(createPlan.mock.calls[0][0].items).toEqual([
+      { ...sent, quantity: 2 },
+      { ...sent, quantity: 1 },
+    ]);
   });
 
   it("does not send a plan with no food", async () => {

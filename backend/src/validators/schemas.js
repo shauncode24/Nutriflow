@@ -2,12 +2,12 @@ import { z } from "zod";
 
 // Largest value of a Postgres integer column.
 const MAX_ID = 2147483647;
-const id = z.coerce.number().int().positive().max(MAX_ID);
-const text = (max) => z.string().trim().min(1).max(max);
+export const id = z.coerce.number().int().positive().max(MAX_ID);
+export const text = (max) => z.string().trim().min(1).max(max);
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const day = z.enum(DAYS);
-const date = z.iso.date();
-const mealType = z.enum(["Breakfast", "Lunch", "Dinner", "Snack"]);
+export const date = z.iso.date();
+export const mealType = z.enum(["Breakfast", "Lunch", "Dinner", "Snack"]);
 
 // ExerciseDB body parts the workout planner asks for.
 const BODY_PARTS = [
@@ -47,16 +47,18 @@ export const foodSearch = z.object({ q: z.string().max(80).default("") });
 export const foodResolve = z.object({ text: text(80) });
 export const foodParams = z.object({ foodId: id });
 
+// The column holds two decimal places.
+export const quantity = z.coerce
+  .number("Enter a quantity.")
+  .min(0.01, "Quantity must be more than 0.")
+  .max(10000, "Quantity is too large.")
+  .transform((value) => Math.round(value * 100) / 100);
+
 const planItem = z.object({
   id: id.nullish(),
   foodId: id.nullish(),
   mealType,
-  // The column holds two decimal places.
-  quantity: z.coerce
-    .number("Enter a quantity.")
-    .min(0.01, "Quantity must be more than 0.")
-    .max(10000, "Quantity is too large.")
-    .transform((value) => Math.round(value * 100) / 100),
+  quantity,
   unit: text(50),
 });
 export const plan = z.object({

@@ -6,7 +6,9 @@ import DailySummary from "../components/diet/DailySummary";
 import Sidebar from "../components/ui/Sidebar";
 import { MEALS, itemNutrients, usePlanEditor } from "../hooks/usePlanEditor";
 import { deletePlan, fetchPlans } from "../api/mealApi";
+import { fetchSavedMeals } from "../api/savedMealApi";
 import { errorMessage } from "../api/client";
+import { useLoad } from "../hooks/useLoad";
 import "../styles/DietPlan.css";
 
 const SECTIONS = {
@@ -42,6 +44,8 @@ function DietPlan() {
 
   const editor = usePlanEditor({ onSaved: load });
   const { draft, status } = editor;
+  // Without them the editor still works, so a failure is not shown.
+  const { data: savedMeals } = useLoad(fetchSavedMeals);
 
   const run = async (action) => {
     setError("");
@@ -136,6 +140,7 @@ function DietPlan() {
                   image={SECTIONS[meal][1]}
                   mealType={meal}
                   items={draft.items.filter((item) => item.mealType === meal)}
+                  savedMeals={savedMeals}
                   onAdd={editor.addItem}
                   onReplace={editor.replaceItem}
                   onRemove={editor.removeItem}

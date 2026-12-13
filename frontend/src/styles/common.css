@@ -161,6 +161,39 @@ button.delete-icon {
   text-transform: none;
 }
 
+.mine-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 0.7rem;
+  text-transform: none;
+}
+
+.meal-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: 100%;
+  margin-top: 5px;
+  font-family: "Outfit", sans-serif;
+}
+
+.meal-picker select {
+  flex: 1;
+  min-width: 140px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.meal-picker .submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .link-button {
   border: none;
   background: none;
