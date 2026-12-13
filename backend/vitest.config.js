@@ -1,5 +1,6 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: { globalSetup: ["./test/helpers/testDatabase.js"] },
+  // The test files share one database, and some count the rows in it.
+  test: { globalSetup: ["./test/helpers/testDatabase.js"], fileParallelism: false },
 });

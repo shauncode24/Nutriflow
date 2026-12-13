@@ -12,6 +12,13 @@ import foodRoutes from "./routes/foodRoutes.js";
 import mealRoutes from "./routes/mealRoutes.js";
 import insightRoutes from "./routes/insightRoutes.js";
 import workoutRoutes from "./routes/workoutRoutes.js";
+import customFoodRoutes from "./routes/customFoodRoutes.js";
+import savedMealRoutes from "./routes/savedMealRoutes.js";
+import profileRoutes from "./routes/profileRoutes.js";
+import diaryRoutes from "./routes/diaryRoutes.js";
+import progressRoutes from "./routes/progressRoutes.js";
+import portionRoutes from "./routes/portionRoutes.js";
+import suggestionRoutes from "./routes/suggestionRoutes.js";
 
 const app = express();
 app.set("trust proxy", env.trustProxy);
@@ -24,6 +31,7 @@ app.use(cookieParser());
 // For the host's health check. It leaves the database alone, so checks do not keep Neon awake.
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", authRoutes, foodRoutes, mealRoutes, insightRoutes, workoutRoutes);
+app.use("/api", customFoodRoutes, savedMealRoutes, profileRoutes, diaryRoutes, progressRoutes, portionRoutes, suggestionRoutes);
 // In production this server also serves the built frontend, so both share one origin.
 const dist = fileURLToPath(new URL("../../frontend/dist", import.meta.url));
 if (env.isProduction && existsSync(dist)) {

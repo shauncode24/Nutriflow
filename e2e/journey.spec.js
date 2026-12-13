@@ -1,4 +1,4 @@
-// PLAN.md Phase 3 and 4: the whole journey in a real browser.
+// PLAN.md Phases 3 to 5: the whole journey in a real browser.
 import { expect, test } from "@playwright/test";
 
 const local = !process.env.E2E_BASE_URL;
@@ -21,6 +21,13 @@ const INSIGHTS = {
   dietRating: "Yellow",
   processedFoodScore: "Low",
 };
+
+// Registers and signs in without the screens, which the first test covers.
+async function signIn(page, prefix) {
+  const data = { username: `${prefix}${Date.now()}`, pass: "correct-horse-battery" };
+  await page.request.post("/api/register", { data });
+  await page.request.post("/api/login", { data });
+}
 
 const weekday = (date) => date.toLocaleDateString("en-US", { weekday: "long" });
 
@@ -148,14 +155,138 @@ test("the pages fit a small phone", async ({ page }) => {
     expect(overflow).toBe(0);
   };
 
-  const data = { username: `phone${Date.now()}`, pass: "correct-horse-battery" };
-  await page.request.post("/api/register", { data });
-  await page.request.post("/api/login", { data });
-  for (const path of ["/main", "/dietplan", "/workout"]) {
+  await signIn(page, "phone");
+  // Something long on every new page, so there is more than an empty form to fit.
+  const name = "Grandmothers extraordinarily-long-named festival sweet";
+  const food = { name, basis: "serving", calories: 200, proteins: 4, carbs: 30, fats: 7, servingUnit: "piece" };
+  const { id } = await (await page.request.post("/api/foods/custom", { data: food })).json();
+  const item = { foodId: id, quantity: 1, unit: "piece" };
+  await page.request.post("/api/saved-meals", { data: { name, items: [item] } });
+  const profile = { sex: "female", age: 30, heightCm: 160, weightKg: 60, activity: "light", goal: "maintain" };
+  await page.request.put("/api/profile", { data: profile });
+  const today = new Date().toLocaleDateString("en-CA");
+  await page.request.post("/api/diary", { data: { date: today, items: [{ ...item, mealType: "Snack" }] } });
+  await page.request.post("/api/weights", { data: { date: today, weightKg: 60 } });
+
+  const ready = {
+    "/main": "link",
+    "/dietplan": "button",
+    "/workout": "button",
+    "/diary": "Eaten",
+    "/progress": "Personal records",
+    "/kitchen": "My katori",
+    "/profile": "Your daily targets",
+  };
+  for (const [path, heading] of Object.entries(ready)) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport();
+    if (path === "/kitchen") await expect(page.getByText(name).first()).toBeVisible();
+    if (!["link", "button"].includes(heading)) await expect(page.getByRole("heading", { name: heading })).toBeVisible();
     await fits();
   }
+  await page.goto("/workout");
   await page.getByRole("button", { name: "Add A New Plan" }).click();
   await fits();
+});
+
+test("custom food, saved meal, targets, diary, progress and suggestions", async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("dialog", (dialog) => dialog.accept());
+  await signIn(page, "daily");
+
+  // Targets
+  await page.goto("/profile");
+  const profile = page.getByRole("form", { name: "Profile" });
+  await profile.getByLabel("Sex").selectOption("female");
+  await profile.getByLabel("Activity").selectOption("light");
+  await profile.getByLabel("Goal").selectOption("maintain");
+  await profile.getByLabel("Age (years)").fill("30");
+  await profile.getByLabel("Height (cm)").fill("160");
+  await profile.getByLabel("Weight (kg)").fill("60");
+  await profile.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByRole("heading", { name: "Your daily targets" })).toBeVisible();
+
+  // A food of one's own, a saved meal holding it, and a bowl size
+  await page.getByRole("link", { name: "Kitchen" }).click();
+  const details = page.getByRole("form", { name: "Food details" });
+  await details.getByLabel("Food name").fill("Zed laddoo");
+  await details.getByLabel("Serving name").fill("laddoo");
+  await details.getByLabel("Calories (kcal)").fill("180");
+  await details.getByLabel("Protein (g)").fill("4");
+  await details.getByLabel("Carbs (g)").fill("22");
+  await details.getByLabel("Fat (g)").fill("8");
+  await details.getByRole("button", { name: "Save food" }).click();
+  await expect(page.getByText("Food saved.")).toBeVisible();
+
+  await page.getByLabel("Meal name").fill("Sweet treat");
+  const mealFood = page.getByRole("form", { name: "Food for the saved meal" });
+  await mealFood.getByRole("combobox", { name: "Food" }).fill("zed laddoo");
+  await mealFood.getByRole("option", { name: /Zed laddoo/ }).click();
+  await mealFood.getByRole("button", { name: "Add" }).click();
+  await page.getByRole("button", { name: "Save meal" }).click();
+  await expect(page.getByText("Meal saved.")).toBeVisible();
+
+  await page.getByLabel("One bowl (g)").fill("200");
+  await page.getByRole("button", { name: "Save sizes" }).click();
+  await expect(page.getByText("Sizes saved.")).toBeVisible();
+
+  // The saved meal goes into a plan in one step
+  await page.getByRole("link", { name: "Diet Plans" }).click();
+  await page.getByRole("button", { name: "+ Add a New Plan" }).click();
+  await page.getByRole("textbox", { name: "Plan name" }).fill("Treat day");
+  const picker = page.getByRole("combobox", { name: "Saved meal for Lunch" });
+  await picker.selectOption({ label: "Sweet treat" });
+  await picker.locator("..").getByRole("button", { name: "Add meal" }).click();
+  await page.getByRole("button", { name: "Save Diet Plan" }).click();
+  await expect(page.getByText("Treat day", { exact: true })).toBeVisible();
+
+  // Diary: a food by keyboard alone, the saved meal and the plan
+  await page.getByRole("link", { name: "Diary" }).click();
+  const add = page.getByRole("form", { name: "Add food" });
+  const search = add.getByRole("combobox", { name: "Food" });
+  await search.fill("dal");
+  await expect(add.getByRole("option").first()).toBeVisible();
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await search.press("Enter");
+  const change = page.getByRole("button", { name: /^Change / });
+  await expect(change).toHaveCount(1);
+  await page.getByRole("combobox", { name: "Saved meal", exact: true }).selectOption({ label: "Sweet treat" });
+  await page.getByRole("button", { name: "Add meal" }).click();
+  await expect(change).toHaveCount(2);
+  await page.getByRole("combobox", { name: "Plan to copy" }).selectOption({ label: "Treat day" });
+  await page.getByRole("button", { name: "Copy plan" }).click();
+  await expect(change).toHaveCount(3);
+  await expect(page.getByRole("progressbar", { name: "Calories" })).toBeVisible();
+
+  await change.first().click();
+  const edit = page.getByRole("form", { name: /^Change / });
+  await edit.getByLabel("Quantity").fill("2");
+  await edit.getByRole("button", { name: "Update" }).click();
+  await expect(edit).toHaveCount(0);
+  await page.getByRole("button", { name: "Delete Zed laddoo" }).first().click();
+  await expect(change).toHaveCount(2);
+
+  // Complete my plate
+  await page.getByLabel("Fill up on").selectOption("iron");
+  const suggestions = page.getByRole("list", { name: "Suggested dishes" });
+  await suggestions.getByRole("button").first().click();
+  await expect(change).toHaveCount(3);
+
+  // Progress
+  await page.getByRole("link", { name: "Progress" }).click();
+  await page.getByRole("form", { name: "Log weight" }).getByLabel("Weight (kg)").fill("61.5");
+  await page.getByRole("button", { name: "Save weight" }).click();
+  await expect(page.getByText("Weight saved.")).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Weight" }).locator("svg").first()).toBeVisible();
+  await expect(page.getByRole("figure", { name: "Calories eaten" }).locator("svg").first()).toBeVisible();
+
+  // Deleting the food leaves the diary's own record of it
+  await page.getByRole("link", { name: "Kitchen" }).click();
+  await page.getByRole("button", { name: "Delete Zed laddoo" }).click();
+  await expect(page.getByText("Food deleted.")).toBeVisible();
+  await page.getByRole("link", { name: "Diary" }).click();
+  await expect(page.getByText(/Zed laddoo \(/).first()).toBeVisible();
+  expect(errors).toEqual([]);
 });

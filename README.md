@@ -1,8 +1,18 @@
 # NutriFlow
 
-A meal and workout planner with an Indian food database. Plan a day's meals, see the nutrition and an AI analysis, then plan workouts and log each set.
+A meal and workout planner with an Indian food database. Plan meals, log what you actually eat against your targets, plan workouts and log each set.
 
 React (Vite) → Express → Postgres (Neon), with Gemini and ExerciseDB.
+
+## Features
+
+- **Diet plans** with nutrition totals and an AI analysis.
+- **Food diary:** log what you ate, copy a plan or add a saved meal, and compare with your targets.
+- **Workouts:** plan them by day and body part, and log each set.
+- **Progress:** weight, calories eaten, training volume and personal records.
+- **Kitchen:** your own foods (private to you), saved meals such as a milkshake, and the weight of your own bowl and roti.
+- **Profile:** daily calorie and nutrient targets.
+- **Complete my plate:** dishes that fill the protein, fibre or iron left for the day.
 
 ## Requirements
 
@@ -109,6 +119,11 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
   SELECT id, name, reported_at FROM foods WHERE reported_at IS NOT NULL;
   UPDATE foods SET reported_at = NULL, reported_by = NULL WHERE id = <id>;
   ```
+- Targets use the Mifflin–St Jeor formula with an activity factor (1.2 to 1.9). Losing weight takes off 500 kcal and gaining adds 300, never going below 1200 kcal (women) or 1500 kcal (men). Protein is 1.2 g/kg to maintain and 1.6 g/kg otherwise, fat 27% of calories, carbs the rest, fibre 14 g per 1000 kcal. Iron follows ICMR-NIN 2020 (19 mg for men, 29 mg for women; 19 mg for women over 50).
+- **Custom foods** are visible only to their owner. Plans and diary entries keep their own copy of the figures, so editing or deleting a food does not change them. Deleting one removes it from saved meals.
+- **My katori** sets the weight of servings measured in bowls and in rotis or chapatis. It applies from then on, not to food already saved.
+- Iron is unknown for foods filled in by AI and for custom foods where it was left empty. The diary says how many entries its iron total leaves out.
+- **Complete my plate** suggests only INDB dishes whose calories and macros agree. It does not filter by diet (vegetarian and so on), and INDB includes some non-Indian dishes.
 - The free ExerciseDB tier returns 10 exercises per body part, without images.
 - NutriFlow is not medical advice.
 
@@ -119,6 +134,7 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
 | First request is slow | Neon, or a sleeping host, is waking up |
 | `Missing environment value(s)` | Fill in `.env` at the repository root |
 | Food search finds nothing | Run `npm run db:import-foods` |
+| Errors mentioning a missing column or table | Run `npm run db:migrate` |
 | `npm install` fails with `reading 'location'` | Delete `node_modules` and install again |
 | `docker build` fails with `invalid file request` | Files are OneDrive placeholders. Build from a folder outside OneDrive |
 | `psql` hangs on Windows | Put options before the connection string |

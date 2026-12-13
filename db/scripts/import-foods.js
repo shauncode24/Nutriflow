@@ -80,6 +80,12 @@ for (const food of foods) {
   food.search_text = [...new Set([food.name.toLowerCase(), ...food.aliases, ...food.top_aliases])].join(" | ");
 }
 
+for (const food of foods) {
+  food.iron_100g = food.micros_100g.iron_mg ?? null;
+  food.serving_iron =
+    food.iron_100g === null || food.serving_kcal === null ? null : (food.iron_100g * food.serving_grams) / 100;
+}
+
 const COLUMNS = Object.keys(foods[0]);
 const UPDATED = COLUMNS.filter((c) => c !== "code");
 const client = new pg.Client({ connectionString: env.directDatabaseUrl });

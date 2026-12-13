@@ -9,7 +9,8 @@ const FOODS = [
   // name, serving unit, serving grams, kcal, protein, carbs and fat per 100 g
   ["Toor dal", "bowl", 150, 120, 6, 16, 3],
   ["Steamed rice", "bowl", 150, 130, 3, 28, 0.5],
-  ["Chapati", "piece", 40, 300, 9, 55, 5],
+  ["Chapati", "chapati", 40, 300, 9, 55, 5],
+  ["Rajma curry", "bowl", 150, 140, 8, 18, 4],
 ];
 
 const EXERCISES = [
@@ -30,6 +31,8 @@ async function seed(url) {
       [alias, name, [alias], unit, grams, ...per100, ...perServing]
     );
   }
+  // Something for "Complete my plate" to suggest when iron is short.
+  await client.query("UPDATE foods SET iron_100g = 3, serving_iron = 4.5 WHERE name = 'Rajma curry'");
   // A cached list, so ExerciseDB is never called.
   await client.query("INSERT INTO exercise_cache (body_part, data) VALUES ('chest', $1)", [JSON.stringify(EXERCISES)]);
   await client.end();

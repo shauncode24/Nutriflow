@@ -261,13 +261,13 @@ The `foods` table grows as people use it: look in the database first, ask Gemini
 
 Listed in a suggested build order: each item can use the ones above it.
 
-- [ ] **Custom foods.** Each user can add their own foods with their nutrients (per serving or per 100 g). Private: only their owner can search, use, edit or delete them. They need an owner separate from `created_by`, because AI foods have a creator but are shared. Saved plans keep their nutrient snapshot.
-- [ ] **Saved meals (combos).** Name a set of foods with quantities, such as banana, peanuts, cashews and milk as "Milkshake", and add them all in one step. Items can include custom foods, and stay editable after adding. Private to each user.
-- [ ] **Profile and targets** (daily loop). Calorie and macro goals from age, height, weight, activity and goal (Mifflin–St Jeor).
-- [ ] **Food diary** (daily loop). Log what was actually eaten, copy from a plan or add a saved meal, and see target against actual.
-- [ ] **Progress** (daily loop). Weight, calories, training volume and personal records over time.
-- [ ] **My katori.** Set your own bowl and roti sizes so portions match your kitchen.
-- [ ] **Complete my plate.** Suggests real Indian dishes that fill today's remaining protein, fibre or iron. Needs targets and the diary; iron is not stored in `foods` yet.
+- [x] **Custom foods.** Each user can add their own foods with their nutrients (per serving or per 100 g). Private: only their owner can search, use, edit or delete them. They need an owner separate from `created_by`, because AI foods have a creator but are shared. Saved plans keep their nutrient snapshot.
+- [x] **Saved meals (combos).** Name a set of foods with quantities, such as banana, peanuts, cashews and milk as "Milkshake", and add them all in one step. Items can include custom foods, and stay editable after adding. Private to each user.
+- [x] **Profile and targets** (daily loop). Calorie and macro goals from age, height, weight, activity and goal (Mifflin–St Jeor).
+- [x] **Food diary** (daily loop). Log what was actually eaten, copy from a plan or add a saved meal, and see target against actual.
+- [x] **Progress** (daily loop). Weight, calories, training volume and personal records over time.
+- [x] **My katori.** Set your own bowl and roti sizes so portions match your kitchen.
+- [x] **Complete my plate.** Suggests real Indian dishes that fill today's remaining protein, fibre or iron. Needs targets and the diary; iron is filled from the INDB and USDA micronutrient figures.
 
 Keep food lookup behind one `foodService`, so another source (such as Fitterfly) can be added without changing screens.
 
