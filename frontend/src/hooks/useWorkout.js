@@ -17,8 +17,7 @@ const TARGET_TO_API_MUSCLE = {
   chest: "chest",
   back: "back",
   shoulders: "shoulders",
-  "upper legs": "upper legs",
-  "lower legs": "lower legs",
+  legs: "legs",
   cardio: "cardio",
   neck: "neck",
 };

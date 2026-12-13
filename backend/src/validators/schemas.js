@@ -17,8 +17,7 @@ const BODY_PARTS = [
   "chest",
   "back",
   "shoulders",
-  "upper legs",
-  "lower legs",
+  "legs",
   "cardio",
   "neck",
 ];
