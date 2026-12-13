@@ -1,0 +1,172 @@
+/* Shared by the diary, progress, kitchen and profile pages. */
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panel-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #2563eb 0%, #4b9afb 70%, #6db1ff 100%);
+  font-family: "Outfit", sans-serif;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panels {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: calc(100% - 24px);
+  max-width: 900px;
+  margin: 24px auto;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panels h1 {
+  margin: 0;
+  color: white;
+  text-align: center;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panel-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) h2,
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) h3 {
+  margin: 0;
+  color: #1e3a8a;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) h3 {
+  font-size: 1rem;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) input,
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .search-foods {
+  width: 100%;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .submit {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: white;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #475569;
+  font-size: 0.85rem;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e2e8f0;
+  overflow-wrap: anywhere;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .rows .wide {
+  width: 100%;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .tile {
+  padding: 10px;
+  border-radius: 12px;
+  background: #f1f5f9;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .tile strong {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #2a78d6;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) .scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) th,
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+
+:where(.page-diary, .page-progress, .page-kitchen, .page-profile) figure {
+  margin: 0;
+  min-width: 0;
+}

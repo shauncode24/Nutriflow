@@ -6,8 +6,12 @@ import "../../styles/Sidebar.css";
 
 const LINKS = [
   ["/main", "Home"],
+  ["/diary", "Diary"],
   ["/dietplan", "Diet Plans"],
   ["/workout", "Workouts"],
+  ["/progress", "Progress"],
+  ["/kitchen", "Kitchen"],
+  ["/profile", "Profile"],
 ];
 
 function Sidebar() {
