@@ -1,8 +1,8 @@
 # NutriFlow
 
-A meal and workout planner with an Indian food database. Plan meals, log what you actually eat against your targets, plan workouts and log each set.
+A meal and workout planner with an Indian food database and an exercise catalogue. Plan meals, log what you actually eat against your targets, plan workouts and log each set.
 
-React (Vite) → Express → Postgres (Neon), with Gemini and ExerciseDB.
+React (Vite) → Express → Postgres (Neon), with Gemini.
 
 ## Features
 
@@ -18,7 +18,7 @@ React (Vite) → Express → Postgres (Neon), with Gemini and ExerciseDB.
 
 - Node 22.12 or later
 - A Postgres database ([Neon](https://neon.tech) recommended)
-- A Gemini API key (insights and missing foods) and a RapidAPI key with [ExerciseDB](https://rapidapi.com/justin-WFnsXH_t6/api/exercisedb) (exercise list). The app runs without them, with those features unavailable.
+- A Gemini API key (insights and missing foods). The app runs without it, with those features unavailable.
 
 ## Setup
 
@@ -30,6 +30,7 @@ cp .env.example .env      # fill in the values
 npm run db:migrate
 # put INDB.xlsx, recipes.xlsx and recipes_servingsize.xlsx in data/indb/
 npm run db:import-foods
+npm run db:import-exercises
 npm run dev               # http://localhost:3000
 ```
 
@@ -46,7 +47,6 @@ All are read from `.env` at the repository root.
 | `DIRECT_DATABASE_URL` | no | Neon's direct string, for migrations, imports and backups |
 | `GEMINI_API_KEY` | no | From Google AI Studio |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | no | Main model, and the one used when it fails |
-| `RAPIDAPI_KEY` | no | Exercise list |
 | `PORT` | no | API port, 5000 by default |
 | `APP_ORIGIN` | no | The address the app is opened at |
 | `TRUST_PROXY` | no | Number of proxies in front of the app, so rate limits see the real caller |
@@ -66,6 +66,7 @@ All are read from `.env` at the repository root.
 | `npm run test:e2e` | Builds, then runs the browser tests |
 | `npm run db:migrate` | Applies new migrations |
 | `npm run db:import-foods` | Imports the foods. Safe to run again |
+| `npm run db:import-exercises` | Imports the exercises from `db/seeds/exercises.json`. Safe to run again |
 | `npm run db:check-backup` | Dumps the database and checks that it restores (needs Docker) |
 
 ## Tests
@@ -85,7 +86,7 @@ To deploy on Render in Singapore, close to the database:
 1. Push to GitHub and wait for CI to pass.
 2. In Render, choose **New → Blueprint** and select the repository. It reads `render.yaml`.
 3. Enter the secret values when asked. `APP_ORIGIN` is the address Render gives the service.
-4. When a release adds a migration, run `npm run db:migrate` against the production database first.
+4. When a release adds a migration, run `npm run db:migrate` against the production database first. Run the import scripts when their data changes.
 5. Check the health endpoint at `/api/health`, then run the browser journey with `E2E_BASE_URL`.
 6. Check `TRUST_PROXY`: a few failed sign-ins from one device should not lower the `RateLimit` header's remaining count seen from a different network.
 
@@ -124,7 +125,7 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
 - **My katori** sets the weight of servings measured in bowls and in rotis or chapatis. It applies from then on, not to food already saved.
 - Iron is unknown for foods filled in by AI and for custom foods where it was left empty. The diary says how many entries its iron total leaves out.
 - **Complete my plate** suggests only INDB dishes whose calories and macros agree. It does not filter by diet (vegetarian and so on), and INDB includes some non-Indian dishes.
-- The free ExerciseDB tier returns 10 exercises per body part, without images.
+- Exercise descriptions and instructions are written manually. There are no exercise images.
 - NutriFlow is not medical advice.
 
 ## Troubleshooting
@@ -134,6 +135,7 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
 | First request is slow | Neon, or a sleeping host, is waking up |
 | `Missing environment value(s)` | Fill in `.env` at the repository root |
 | Food search finds nothing | Run `npm run db:import-foods` |
+| The planner finds no exercises | Run `npm run db:import-exercises` |
 | Errors mentioning a missing column or table | Run `npm run db:migrate` |
 | `npm install` fails with `reading 'location'` | Delete `node_modules` and install again |
 | `docker build` fails with `invalid file request` | Files are OneDrive placeholders. Build from a folder outside OneDrive |

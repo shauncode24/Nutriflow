@@ -9,7 +9,7 @@ const day = z.enum(DAYS);
 export const date = z.iso.date();
 export const mealType = z.enum(["Breakfast", "Lunch", "Dinner", "Snack"]);
 
-// ExerciseDB body parts the workout planner asks for.
+// Body parts the workout planner asks for.
 const BODY_PARTS = [
   "upper arms",
   "lower arms",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "../styles/Workout.css";
 import SelectMuscle from "../components/workout/SelectMuscle";
 import Exercise from "../components/workout/Exercise";
@@ -32,6 +33,9 @@ function Workout() {
     handleUpdateExercise,
     handleDeleteExercise,
   } = useWorkout();
+
+  const [search, setSearch] = useState("");
+  const shown = fetched.exercises.filter((ex) => ex.name.toLowerCase().includes(search.trim().toLowerCase()));
 
   return (
     <>
@@ -194,13 +198,27 @@ function Workout() {
                 </div>
                 {fetched.loading && <div className="info-text">Loading exercises…</div>}
                 {fetched.error && <div className="error-text">{fetched.error}</div>}
+                {fetched.exercises.length > 0 && (
+                  <input
+                    type="search"
+                    className="exercises-search"
+                    value={search}
+                    placeholder="Search by name"
+                    aria-label="Search exercises"
+                    onChange={(e) => setSearch(e.target.value)}
+                    // Enter would otherwise save the whole plan.
+                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                  />
+                )}
+                {fetched.exercises.length > 0 && shown.length === 0 && (
+                  <div className="info-text">No exercise matches that name.</div>
+                )}
                 <div className="default exercises-body">
-                  {fetched.exercises.map((ex) => (
+                  {shown.map((ex) => (
                     <Exercise
                       key={ex.id}
                       exercise={ex.name}
                       desc={ex.description}
-                      img={ex.gifUrl}
                       onAdd={() => handleAddExercise(selectedExerciseDay, ex)}
                     />
                   ))}

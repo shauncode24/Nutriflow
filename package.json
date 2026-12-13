@@ -20,6 +20,7 @@
     "db:migrate": "node db/scripts/migrate.js",
     "db:copy-local": "node db/scripts/copy-local-data.js",
     "db:import-foods": "node db/scripts/import-foods.js",
+    "db:import-exercises": "node db/scripts/import-exercises.js",
     "db:check-backup": "node db/scripts/check-backup.js",
     "test:e2e": "npm run build && playwright test"
   },

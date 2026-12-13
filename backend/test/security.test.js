@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { app, pool, signUp, PASSWORD } from "./helpers/app.js";
 
 const exercises = vi.hoisted(() => vi.fn(async () => []));
-vi.mock("../src/services/exerciseService.js", () => ({ fetchExercisesByMuscle: exercises }));
+vi.mock("../src/services/exerciseService.js", () => ({ listExercises: exercises }));
 
 let carol;
 beforeAll(async () => {
@@ -67,7 +67,7 @@ describe("input checks", () => {
     await carol.post("/plans").type("form").send("name=x").expect(400);
   });
 
-  it("only asks ExerciseDB for known muscles, and only when signed in", async () => {
+  it("only lists exercises for known muscles, and only when signed in", async () => {
     await request(app).get("/api/getexercise?muscle=chest").expect(401);
     await carol.get("/getexercise?muscle=..%2Fstatus").expect(400);
     await carol.get("/getexercise?muscle=chest&muscle=back").expect(400);

@@ -33,5 +33,4 @@ export const env = Object.freeze({
   // Defaults to whichever of the two Flash models is not the main one.
   geminiFallbackModel:
     process.env.GEMINI_FALLBACK_MODEL || (geminiModel === "gemini-3.5-flash" ? "gemini-3.8-flash" : "gemini-3.5-flash"),
-  rapidApiKey: process.env.RAPIDAPI_KEY,
 });

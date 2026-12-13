@@ -14,8 +14,9 @@ const FOODS = [
 ];
 
 const EXERCISES = [
-  { id: "0025", name: "barbell bench press", bodyPart: "chest", target: "pectorals", equipment: "barbell", instructions: ["Lie on the bench.", "Press the bar up."] },
-  { id: "0662", name: "push-up", bodyPart: "chest", target: "pectorals", equipment: "body weight", instructions: ["Keep your body straight."] },
+  // name, equipment, instructions
+  ["barbell bench press", "barbell", ["Lie on the bench.", "Press the bar up."]],
+  ["push-up", "body weight", ["Keep your body straight."]],
 ];
 
 async function seed(url) {
@@ -33,8 +34,13 @@ async function seed(url) {
   }
   // Something for "Complete my plate" to suggest when iron is short.
   await client.query("UPDATE foods SET iron_100g = 3, serving_iron = 4.5 WHERE name = 'Rajma curry'");
-  // A cached list, so ExerciseDB is never called.
-  await client.query("INSERT INTO exercise_cache (body_part, data) VALUES ('chest', $1)", [JSON.stringify(EXERCISES)]);
+  for (const [name, equipment, instructions] of EXERCISES) {
+    await client.query(
+      `INSERT INTO exercise_catalog (name, body_part, target, equipment, difficulty, description, instructions)
+       VALUES ($1, 'chest', 'chest', $2, 'beginner', 'A chest exercise.', $3)`,
+      [name, equipment, JSON.stringify(instructions)]
+    );
+  }
   await client.end();
 }
 
@@ -53,7 +59,6 @@ export default async function globalSetup() {
     JWT_SECRET: "test-secret-that-is-long-enough-to-sign-with",
     APP_ORIGIN: `http://localhost:${PORT}`,
     GEMINI_API_KEY: "",
-    RAPIDAPI_KEY: "",
   });
   const { default: app } = await import("../backend/src/app.js");
   const { default: pool } = await import("../backend/src/config/db.js");

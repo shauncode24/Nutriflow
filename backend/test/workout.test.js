@@ -1,6 +1,5 @@
-// PLAN.md Phase 3: editing a workout keeps what was logged, and the exercise list is cached.
-import axios from "axios";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+// PLAN.md Phase 3: editing a workout keeps what was logged, and exercises come from the catalogue.
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { pool, signUp } from "./helpers/app.js";
 
 let user;
@@ -55,17 +54,14 @@ describe("a workout", () => {
 });
 
 describe("the exercise list", () => {
-  it("is fetched once, then served from the database", async () => {
-    const get = vi.spyOn(axios, "get").mockRejectedValueOnce(new Error("slow")).mockResolvedValue({ data: [{ id: "1" }] });
-    for (let i = 0; i < 2; i++) {
-      expect((await user.get("/getexercise?muscle=chest").expect(200)).body).toEqual([{ id: "1" }]);
-    }
-    expect(get).toHaveBeenCalledTimes(2);
-
-    get.mockRejectedValue(new Error("down"));
-    await pool.query("UPDATE exercise_cache SET fetched_at = now() - interval '30 days'");
-    await user.get("/getexercise?muscle=chest").expect(200);
-    await user.get("/getexercise?muscle=back").expect(502);
-    get.mockRestore();
+  it("is read from the catalogue, by body part and in name order", async () => {
+    await pool.query(
+      `INSERT INTO exercise_catalog (name, body_part, target, equipment, difficulty, description, instructions)
+       SELECT name, part, 'chest', 'barbell', 'beginner', 'A press.', '["Press."]'
+       FROM (VALUES ('incline press', 'chest'), ('Bench press', 'chest'), ('row', 'back')) AS e (name, part)`
+    );
+    const { body } = await user.get("/getexercise?muscle=chest").expect(200);
+    expect(body.map((e) => e.name)).toEqual(["Bench press", "incline press"]);
+    expect(body[0]).toMatchObject({ bodyPart: "chest", target: "chest", instructions: ["Press."] });
   });
 });

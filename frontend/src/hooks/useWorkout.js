@@ -71,7 +71,7 @@ export const useWorkout = () => {
       fetchExercises(TARGET_TO_API_MUSCLE[selectedExerciseMuscle])
         .then((data) => {
           if (ignore) return;
-          // ExerciseDB has one "upper arms" list for both.
+          // "upper arms" holds both.
           const exercises = ["biceps", "triceps"].includes(selectedExerciseMuscle)
             ? data.filter((exercise) => exercise.target === selectedExerciseMuscle)
             : data;

@@ -512,9 +512,21 @@
   width: 100%;
   /* background-color: rgb(221, 176, 117); */
   gap: 10px;
+  /* A body part can have a couple of hundred exercises. */
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+:where(.page-workout) .exercises-search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  font-family: Outfit;
 }
 
 :where(.page-workout) .exercise-div {
+  flex-shrink: 0;
   height: fit-content;
   width: 100%;
   background-color: white;

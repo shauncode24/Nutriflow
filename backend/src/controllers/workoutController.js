@@ -1,10 +1,10 @@
 import pool from "../config/db.js";
 import { transaction } from "../config/transaction.js";
 import { writePlan } from "../services/workoutService.js";
-import { fetchExercisesByMuscle } from "../services/exerciseService.js";
+import { listExercises } from "../services/exerciseService.js";
 
 export const getExercise = async (req, res) => {
-  res.json(await fetchExercisesByMuscle(req.valid.query.muscle));
+  res.json(await listExercises(req.valid.query.muscle));
 };
 
 export const addWorkout = async (req, res) => {
