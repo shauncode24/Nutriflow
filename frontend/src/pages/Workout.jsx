@@ -1,10 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Dumbbell, Plus, X } from "lucide-react";
+import Button from "../components/ui/Button";
+import EmptyState from "../components/ui/EmptyState";
+import PageHeader from "../components/ui/PageHeader";
+import { ConfirmDialog } from "../components/ui/Dialog";
+import { FieldError, FormAlert } from "../components/ui/errors";
+import { Loader, SkeletonCard } from "../components/ui/loading";
+import { toast } from "../components/ui/toast";
 import "../styles/Workout.css";
 import SelectMuscle from "../components/workout/SelectMuscle";
 import Exercise from "../components/workout/Exercise";
 import AddedDay from "../components/workout/AddedDay";
 import DisplayWorkouts from "../components/workout/DisplayWorkouts";
-import Sidebar from "../components/ui/Sidebar";
 import { useWorkout } from "../hooks/useWorkout";
 
 function Workout() {
@@ -15,10 +22,10 @@ function Workout() {
     selectedMuscles,
     editing,
     workoutPlans,
-    fetched,
-    error,
-    success,
+    exercises,
     saving,
+    opening,
+    deleting,
     selectedExerciseDay, setSelectedExerciseDay,
     selectedExerciseMuscle, setSelectedExerciseMuscle,
     openNew,
@@ -35,50 +42,72 @@ function Workout() {
   } = useWorkout();
 
   const [search, setSearch] = useState("");
-  const shown = fetched.exercises.filter((ex) => ex.name.toLowerCase().includes(search.trim().toLowerCase()));
+  const [doomed, setDoomed] = useState(null);
+
+  useEffect(() => {
+    if (opening.error) toast.error(opening.error);
+  }, [opening.error]);
+  useEffect(() => {
+    if (deleting.error) toast.error(deleting.error);
+  }, [deleting.error]);
+
+  const remove = async () => {
+    await handleDeleteWorkout(doomed.session_id);
+    setDoomed(null);
+  };
+
+  const nameError = saving.error?.field === "workoutName" ? saving.error.message : "";
+
+  // Only the chosen body part's list is shown.
+  const exercisesState = {
+    ...exercises,
+    data: exercises.data?.muscle === selectedExerciseMuscle ? exercises.data : null,
+    loading: Boolean(selectedExerciseMuscle) && !exercises.error && exercises.data?.muscle !== selectedExerciseMuscle,
+    refreshing: false,
+  };
 
   return (
     <>
       <div className="default workout-body">
-        <Sidebar />
-
-        <div className="default workout-header">
-          <div className="default workout-header-top">
-            Workout Plans
-            <br />
-            <p>Manage and track your personalized workout routines</p>
-          </div>
-          <div className="default workout-header-bottom">
-            <div className="default workout-header-bottom-left">
-              My Workout Plans
-            </div>
-            <div className="default workout-header-bottom-right">
-              <button type="button" onClick={editing ? close : openNew}>
-                {editing ? "Close Planner" : "Add A New Plan"}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {success && <div className="success-text">{success}</div>}
-        {!editing && error && <div className="error-text">{error}</div>}
+        <PageHeader
+          title="Workouts"
+          context="Manage and track your personalised workout routines."
+          actions={
+            <Button variant={editing ? "secondary" : "primary"} onClick={editing ? close : openNew}>
+              {editing ? <X size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+              {editing ? "Close Planner" : "Add A New Plan"}
+            </Button>
+          }
+        />
 
         {!editing && (
-          <div className="default display-workouts-body">
-            {!workoutPlans && !error && <p className="page-message">Loading your workouts…</p>}
-            {workoutPlans?.length === 0 && (
-              <p className="page-message">No workout plans yet. Choose "Add A New Plan" to create one.</p>
-            )}
-            {workoutPlans?.map((session) => (
-              <DisplayWorkouts
-                session={session}
-                key={session.session_id}
-                onView={handleViewWorkout}
-                onDelete={handleDeleteWorkout}
-                link="/track"
-              />
-            ))}
-          </div>
+          <>
+            <Loader state={workoutPlans} skeleton={<SkeletonCard cards={3} />} label="Loading your workouts">
+              {(list) =>
+                list.length === 0 ? (
+                  <EmptyState title="No workout plans yet." icon={Dumbbell}>
+                    <Button variant="secondary" onClick={openNew}>
+                      Create your first workout
+                    </Button>
+                  </EmptyState>
+                ) : (
+                  <div className="default display-workouts-body">
+                  {list.map((session) => (
+                    <DisplayWorkouts
+                      session={session}
+                      key={session.session_id}
+                      opening={opening.pending === session.session_id}
+                      pending={deleting.pending === session.session_id}
+                      onView={handleViewWorkout}
+                      onDelete={() => setDoomed(session)}
+                      link="/track"
+                    />
+                  ))}
+                  </div>
+                )
+              }
+            </Loader>
+          </>
         )}
 
         {editing && (
@@ -98,8 +127,11 @@ function Workout() {
                   value={workoutName}
                   aria-label="Workout name"
                   maxLength={100}
+                  aria-invalid={nameError ? true : undefined}
+                  aria-describedby={nameError ? "workout-name-error" : undefined}
                   onChange={(e) => setWorkoutName(e.target.value)}
                 />
+                <FieldError id="workout-name-error">{nameError}</FieldError>
               </div>
             </div>
 
@@ -196,33 +228,37 @@ function Workout() {
                 <div className="default exercises-subtitle">
                   {selectedExerciseMuscle} Workouts
                 </div>
-                {fetched.loading && <div className="info-text">Loading exercises…</div>}
-                {fetched.error && <div className="error-text">{fetched.error}</div>}
-                {fetched.exercises.length > 0 && (
-                  <input
-                    type="search"
-                    className="exercises-search"
-                    value={search}
-                    placeholder="Search by name"
-                    aria-label="Search exercises"
-                    onChange={(e) => setSearch(e.target.value)}
-                    // Enter would otherwise save the whole plan.
-                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                  />
-                )}
-                {fetched.exercises.length > 0 && shown.length === 0 && (
-                  <div className="info-text">No exercise matches that name.</div>
-                )}
-                <div className="default exercises-body">
-                  {shown.map((ex) => (
-                    <Exercise
-                      key={ex.id}
-                      exercise={ex.name}
-                      desc={ex.description}
-                      onAdd={() => handleAddExercise(selectedExerciseDay, ex)}
-                    />
-                  ))}
-                </div>
+                <Loader state={exercisesState} skeleton={<SkeletonCard cards={3} />} label="Loading exercises">
+                  {({ exercises: list }) => {
+                    if (list.length === 0) return <p className="info-text">No exercises found.</p>;
+                    const shown = list.filter((ex) => ex.name.toLowerCase().includes(search.trim().toLowerCase()));
+                    return (
+                      <>
+                        <input
+                          type="search"
+                          className="exercises-search"
+                          value={search}
+                          placeholder="Search by name"
+                          aria-label="Search exercises"
+                          onChange={(e) => setSearch(e.target.value)}
+                          // Enter would otherwise save the whole plan.
+                          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                        />
+                        {shown.length === 0 && <div className="info-text">No exercise matches that name.</div>}
+                        <div className="default exercises-body">
+                          {shown.map((ex) => (
+                            <Exercise
+                              key={ex.id}
+                              exercise={ex.name}
+                              desc={ex.description}
+                              onAdd={() => handleAddExercise(selectedExerciseDay, ex)}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    );
+                  }}
+                </Loader>
               </div>
             )}
 
@@ -244,18 +280,28 @@ function Workout() {
               </div>
             )}
 
-            {error && <div className="error-text">{error}</div>}
+            {!nameError && <FormAlert error={saving.error} />}
 
             <div className="default footer-div">
-              <button
+              <Button
                 type="submit"
                 className={workoutName && selectedDays.length ? "footer-button has-sets" : "footer-button no-workouts"}
-                disabled={saving}
+                pending={saving.pending}
               >
-                {saving ? "Saving…" : editing.id ? "Update" : "Add"}
-              </button>
+                {editing.id ? "Update" : "Add"}
+              </Button>
             </div>
           </form>
+        )}
+
+        {doomed && (
+          <ConfirmDialog
+            title={`Delete ${doomed.session_name}?`}
+            message="The workout is removed from your week. This cannot be undone."
+            pending={Boolean(deleting.pending)}
+            onConfirm={remove}
+            onClose={() => setDoomed(null)}
+          />
         )}
       </div>
     </>

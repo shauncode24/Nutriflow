@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPlan, fetchPlan, updatePlan } from "../api/mealApi";
-import { errorMessage } from "../api/client";
+import { invalid } from "../utils/errors";
+import { useAction } from "./useAction";
 import { useUser } from "./useUser";
 
 export const MEALS = ["Breakfast", "Lunch", "Dinner", "Snack"];
@@ -47,7 +48,7 @@ export function usePlanEditor({ onSaved }) {
       return null;
     }
   });
-  const [status, setStatus] = useState({ saving: false, error: "" });
+  const saving = useAction();
 
   useEffect(() => {
     if (draft) localStorage.setItem(storageKey, JSON.stringify(draft));
@@ -55,46 +56,47 @@ export function usePlanEditor({ onSaved }) {
   }, [draft, storageKey]);
 
   const change = (update) => {
-    setStatus({ saving: false, error: "" });
+    saving.reset();
     setDraft((current) => current && update(current));
   };
 
   const start = () => setDraft({ planId: null, name: "", items: [] });
 
+  // Throws if the plan cannot be fetched; the caller says so.
   const open = async (planId) => {
     const plan = await fetchPlan(planId);
-    setStatus({ saving: false, error: "" });
+    saving.reset();
     setDraft({ planId: plan.id, name: plan.name, items: plan.items.map(fromSaved) });
   };
 
   const close = () => {
-    setStatus({ saving: false, error: "" });
+    saving.reset();
     setDraft(null);
   };
 
-  const save = async () => {
-    if (!draft.name.trim()) return setStatus({ saving: false, error: "Enter a plan name." });
-    if (draft.items.length === 0) return setStatus({ saving: false, error: "Add at least one food." });
+  const save = () => {
+    if (!draft.name.trim()) return saving.fail(invalid("Enter a plan name.", "name"));
+    if (draft.items.length === 0) return saving.fail(invalid("Add at least one food."));
 
-    setStatus({ saving: true, error: "" });
     const body = {
       name: draft.name,
       items: draft.items.map(({ id, foodId, mealType, quantity, unit }) => ({ id, foodId, mealType, quantity, unit })),
     };
-    try {
-      if (draft.planId) await updatePlan(draft.planId, body);
-      else await createPlan(body);
-      close();
-      onSaved();
-    } catch (err) {
-      // The draft is kept, so nothing typed is lost.
-      setStatus({ saving: false, error: errorMessage(err, "Could not save the plan. Please try again.") });
-    }
+    // If it fails the draft is kept, so nothing typed is lost.
+    return saving.run(
+      async () => {
+        if (draft.planId) await updatePlan(draft.planId, body);
+        else await createPlan(body);
+        close();
+        onSaved();
+      },
+      { context: "Couldn't save the plan" }
+    );
   };
 
   return {
     draft,
-    status,
+    saving,
     start,
     open,
     close,

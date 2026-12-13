@@ -1,29 +1,46 @@
-import { useEffect, useState } from "react";
-import { saveTheme, storedTheme } from "../../utils/theme";
+import { useEffect, useId, useState } from "react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { saveTheme, storedTheme, THEME_EVENT } from "../../utils/theme";
 
-export default function ThemeSwitch() {
+const CHOICES = [
+  ["system", "System", Monitor],
+  ["light", "Light", Sun],
+  ["dark", "Dark", Moon],
+];
+
+// `compact` shows the icons only.
+export default function ThemeSwitch({ compact = false }) {
   const [theme, setTheme] = useState(storedTheme);
+  const name = useId();
 
-  // Another tab may change it.
+  // Another switch, or another tab, may change it.
   useEffect(() => {
     const read = () => setTheme(storedTheme());
     window.addEventListener("storage", read);
-    return () => window.removeEventListener("storage", read);
+    window.addEventListener(THEME_EVENT, read);
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener(THEME_EVENT, read);
+    };
   }, []);
 
   return (
-    <select
-      className="theme-switch"
-      aria-label="Theme"
-      value={theme}
-      onChange={(e) => {
-        setTheme(e.target.value);
-        saveTheme(e.target.value);
-      }}
-    >
-      <option value="system">System</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
+    <fieldset className={compact ? "theme-switch compact" : "theme-switch"}>
+      <legend className="sr-only">Theme</legend>
+      {CHOICES.map(([value, label, Icon]) => (
+        <label key={value} title={label}>
+          <input
+            type="radio"
+            className="sr-only"
+            name={name}
+            value={value}
+            checked={theme === value}
+            onChange={() => saveTheme(value)}
+          />
+          <Icon size={16} aria-hidden="true" />
+          <span className={compact ? "sr-only" : undefined}>{label}</span>
+        </label>
+      ))}
+    </fieldset>
   );
 }

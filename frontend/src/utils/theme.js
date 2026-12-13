@@ -1,5 +1,6 @@
 // "system" follows the device; "light" and "dark" override it. theme-init.js reads the same key.
 const KEY = "nutriflow.theme";
+export const THEME_EVENT = "nutriflow:theme";
 const isChoice = (value) => value === "light" || value === "dark";
 
 export function storedTheme() {
@@ -35,6 +36,8 @@ export function saveTheme(theme) {
     // Not remembered, but still applied.
   }
   applyTheme(theme);
+  // Other switches on this page.
+  window.dispatchEvent(new Event(THEME_EVENT));
 }
 
 // Keeps up with changes made in other tabs and by the device.

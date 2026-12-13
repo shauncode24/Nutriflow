@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { SearchSpinner } from "../ui/loading";
 import { searchFoods } from "../../api/foodApi";
 
 // A search box with suggestions. Enter picks the highlighted one, or else submits the form.
@@ -6,25 +7,34 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [status, setStatus] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const listId = useId();
 
   useEffect(() => {
     setActive(-1);
+    setStatus("");
     if (picked || value.trim().length < 2) {
       setResults([]);
       return undefined;
     }
     const controller = new AbortController();
     const timer = setTimeout(() => {
+      setStatus("searching");
       searchFoods(value.slice(0, 80), controller.signal)
-        .then(setResults)
-        .catch(() => {});
+        .then((found) => {
+          setResults(found);
+          setStatus("");
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setStatus("failed");
+        });
     }, 250);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [value, picked]);
+  }, [value, picked, attempt]);
 
   const pick = (food) => {
     setOpen(false);
@@ -49,7 +59,7 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
       <input
         type="text"
         className="search-foods"
-        placeholder="Search for foods...."
+        placeholder="Search for foods…"
         aria-label="Food"
         role="combobox"
         aria-autocomplete="list"
@@ -66,6 +76,15 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
         onKeyDown={onKeyDown}
         onBlur={() => setOpen(false)}
       />
+      <SearchSpinner active={status === "searching"} />
+      {status === "failed" && (
+        <p className="field-error" role="alert">
+          Couldn&apos;t load.{" "}
+          <button type="button" className="link-button" onClick={() => setAttempt((n) => n + 1)}>
+            Try again
+          </button>
+        </p>
+      )}
       {open && results.length > 0 && (
         <ul className="suggestions" role="listbox" id={listId}>
           {results.map((food, i) => (

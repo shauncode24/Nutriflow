@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import Workout from "../src/pages/Workout";
+import Toaster from "../src/components/ui/Toaster";
 import { UserContext } from "../src/hooks/useUser";
 import { fetchWorkoutSession, fetchWorkouts, updateWorkout } from "../src/api/workoutApi";
 
@@ -24,6 +25,7 @@ const openSaved = async () => {
     <MemoryRouter>
       <UserContext.Provider value={{ id: 1, name: "asha" }}>
         <Workout />
+        <Toaster />
       </UserContext.Provider>
     </MemoryRouter>
   );
@@ -52,7 +54,7 @@ describe("editing a workout", () => {
   });
 
   it("keeps the form when saving fails", async () => {
-    updateWorkout.mockRejectedValue({ response: { data: { error: "Try later." } } });
+    updateWorkout.mockRejectedValue({ response: { status: 503, data: { error: "Try later." } } });
     const user = await openSaved();
     await user.type(screen.getByRole("textbox", { name: "Workout name" }), " day");
     await user.click(screen.getByRole("button", { name: "Update" }));

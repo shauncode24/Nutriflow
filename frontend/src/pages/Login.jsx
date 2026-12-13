@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { errorMessage } from "../api/client";
+import Button from "../components/ui/Button";
+import { FormAlert } from "../components/ui/errors";
+import { focusInvalid } from "../components/ui/focusInvalid";
+import { toast } from "../components/ui/toast";
+import { useAction } from "../hooks/useAction";
+import { checkFields } from "../utils/checkFields";
 import "../styles/Login.css";
 import Input from "../components/ui/Input";
 import ThemeSwitch from "../components/ui/ThemeSwitch";
@@ -14,43 +19,62 @@ function Login() {
   const [pass, setPassword] = useState("");
   const [confirmPass, setConfirmPass] = useState("");
   const [isSignup, setIsSignup] = useState(false);
-  const [message, setMessage] = useState({ error: "", success: "" });
-  const [busy, setBusy] = useState(false);
+  const [created, setCreated] = useState(false);
+  const [errors, setErrors] = useState({});
+  const sending = useAction();
+  const formRef = useRef(null);
 
-  const fail = (error) => setMessage({ error, success: "" });
+  const rules = {
+    username: { label: "a username", required: true },
+    pass: { label: "a password", required: true, minLength: isSignup ? 8 : undefined },
+  };
 
-  const submit = async (e) => {
+  const serverField = ["username", "pass"].includes(sending.error?.field) ? sending.error.field : null;
+  const errorFor = (key) => errors[key] ?? (serverField === key ? sending.error.message : undefined);
+
+  const set = (key, update) => (e) => {
+    sending.reset();
+    setErrors((current) => ({ ...current, [key]: undefined }));
+    update(e.target.value);
+  };
+
+  const submit = (e) => {
     e.preventDefault();
-    if (isSignup && pass !== confirmPass) return fail("Passwords do not match.");
-    setBusy(true);
-    fail("");
-    try {
-      if (isSignup) {
-        await registerUser(username, pass);
-        setIsSignup(false);
-        setConfirmPass("");
-        setMessage({ error: "", success: "Account created. Sign in to continue." });
-      } else {
-        await loginUser(username, pass);
-        navigate("/main");
-      }
-    } catch (err) {
-      // The error object holds the request body, so it is not logged.
-      fail(errorMessage(err, isSignup ? "Could not create the account." : "Could not sign in."));
-    } finally {
-      setBusy(false);
-    }
+    setCreated(false);
+    const found = checkFields(rules, { username, pass });
+    if (isSignup && pass !== confirmPass) found.confirm = "Passwords do not match.";
+    setErrors(found);
+    if (Object.keys(found).length) return focusInvalid(formRef.current);
+
+    // The error object holds the request body, so it is not logged.
+    return sending.run(
+      async () => {
+        if (isSignup) {
+          await registerUser(username, pass);
+          setIsSignup(false);
+          setConfirmPass("");
+          setCreated(true);
+          toast.success("Account created. Sign in to continue.");
+        } else {
+          await loginUser(username, pass);
+          navigate("/main");
+        }
+      },
+      { context: isSignup ? "Couldn't create the account" : "Couldn't sign in" }
+    );
   };
 
   const switchMode = (signup) => {
     setIsSignup(signup);
-    fail("");
+    setErrors({});
+    setCreated(false);
+    sending.reset();
   };
 
   return (
     <div className="default-login body-div">
       <div className="theme-corner">
-        <ThemeSwitch />
+        <ThemeSwitch compact />
       </div>
       <motion.div
         className="default-login container"
@@ -77,25 +101,27 @@ function Login() {
           </p>
         </div>
 
-        {expired && !message.error && !message.success && (
+        {expired && !sending.error && !created && (
           <div className="info-text" style={{ color: "var(--color-text-on-brand)" }}>
-            Please sign in to continue.
+            Please sign in again.
           </div>
         )}
-        <form className="login-form" onSubmit={submit} noValidate>
+        <form ref={formRef} className="login-form" onSubmit={submit} noValidate>
           <Input
             inputLabel="USERNAME"
             type="text"
             place="Username"
             autoComplete="username"
-            functionValue={(e) => setUsername(e.target.value)}
+            functionValue={set("username", setUsername)}
+            error={errorFor("username")}
           />
           <Input
             inputLabel="PASSWORD"
             type="password"
             place="Password"
             autoComplete={isSignup ? "new-password" : "current-password"}
-            functionValue={(e) => setPassword(e.target.value)}
+            functionValue={set("pass", setPassword)}
+            error={errorFor("pass")}
           />
 
           {isSignup && (
@@ -104,19 +130,21 @@ function Login() {
               type="password"
               place="Re-enter Password"
               autoComplete="new-password"
-              functionValue={(e) => setConfirmPass(e.target.value)}
+              functionValue={set("confirm", setConfirmPass)}
+              error={errorFor("confirm")}
             />
           )}
 
-          {message.error && <div className="error-text">{message.error}</div>}
-          {message.success && <div className="success-text">{message.success}</div>}
+          {!serverField && <FormAlert error={sending.error} />}
 
-          <input
+          <Button
             type="submit"
             className="default-login submit-button"
-            value={isSignup ? "Sign Up" : "Sign In"}
-            disabled={busy}
-          />
+            pending={sending.pending}
+            pendingLabel={isSignup ? "Creating account" : "Signing in"}
+          >
+            {isSignup ? "Sign Up" : "Sign In"}
+          </Button>
         </form>
 
         <div className="default-login sign-in-div">

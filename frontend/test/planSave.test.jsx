@@ -37,7 +37,7 @@ const open = () => {
 };
 
 async function addDal(user) {
-  await user.click(screen.getByRole("button", { name: "+ Add a New Plan" }));
+  await user.click(screen.getByRole("button", { name: "Add a New Plan" }));
   await user.type(screen.getByRole("textbox", { name: "Plan name" }), "Weekday");
   const [lunch] = screen.getAllByRole("combobox", { name: "Food" }).slice(1);
   await user.type(lunch, "dal");
@@ -62,7 +62,7 @@ describe("saving a plan", () => {
   });
 
   it("keeps what was typed when saving fails", async () => {
-    createPlan.mockRejectedValue({ response: { data: { error: "Try later." } } });
+    createPlan.mockRejectedValue({ response: { status: 503, data: { error: "Try later." } } });
     const user = open();
     await addDal(user);
     await user.click(screen.getByRole("button", { name: "Save Diet Plan" }));
@@ -77,7 +77,7 @@ describe("saving a plan", () => {
     fetchSavedMeals.mockResolvedValue([{ id: 3, name: "Usual", items: [item, { ...item, quantity: 1 }] }]);
     createPlan.mockResolvedValue({});
     const user = open();
-    await user.click(screen.getByRole("button", { name: "+ Add a New Plan" }));
+    await user.click(screen.getByRole("button", { name: "Add a New Plan" }));
     await user.type(screen.getByRole("textbox", { name: "Plan name" }), "From a meal");
     await user.selectOptions(await screen.findByRole("combobox", { name: "Saved meal for Lunch" }), "3");
     await user.click(screen.getAllByRole("button", { name: "Add meal" })[1]);
@@ -93,7 +93,7 @@ describe("saving a plan", () => {
 
   it("does not send a plan with no food", async () => {
     const user = open();
-    await user.click(screen.getByRole("button", { name: "+ Add a New Plan" }));
+    await user.click(screen.getByRole("button", { name: "Add a New Plan" }));
     await user.type(screen.getByRole("textbox", { name: "Plan name" }), "Empty{Enter}");
 
     expect(screen.getByText("Add at least one food.")).toBeTruthy();

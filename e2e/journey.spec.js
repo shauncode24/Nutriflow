@@ -29,6 +29,8 @@ async function signIn(page, prefix) {
   await page.request.post("/api/login", { data });
 }
 
+const confirmDelete = (page) => page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+
 const weekday = (date) => date.toLocaleDateString("en-US", { weekday: "long" });
 
 // Against a deployed app this uses real foods, a real exercise list and real insights.
@@ -61,7 +63,7 @@ test("register, plan meals, read insights, plan and log workouts, sign out", asy
 
   // Create a plan
   await page.getByRole("link", { name: "Diet Plans" }).click();
-  await page.getByRole("button", { name: "+ Add a New Plan" }).click();
+  await page.getByRole("button", { name: "Add a New Plan" }).click();
   await page.getByRole("textbox", { name: "Plan name" }).fill("My day");
   const lunch = page.getByRole("form", { name: "Lunch" });
   await lunch.getByRole("combobox", { name: "Food" }).fill("dal");
@@ -83,6 +85,7 @@ test("register, plan meals, read insights, plan and log workouts, sign out", asy
   await expect(page.getByText("Recommendations")).toBeVisible({ timeout: 60000 });
   await page.getByRole("link", { name: "Diet Plans" }).click();
   await page.getByRole("button", { name: "Delete My better day" }).click();
+  await confirmDelete(page);
   await expect(page.getByText("No meal plans found.")).toBeVisible();
 
   // Create a workout for yesterday's and today's weekdays
@@ -118,6 +121,8 @@ test("register, plan meals, read insights, plan and log workouts, sign out", asy
   await weight.fill("22.5");
   await page.getByRole("button", { name: "Save Workout" }).click();
   await expect(logged).toBeVisible();
+  // So the next save's message is told apart from this one.
+  await page.getByRole("status").filter({ hasText: "Workout logged." }).getByRole("button", { name: "Dismiss" }).click();
   await page.getByRole("button", { name: "Previous day" }).click();
   await expect(weight).toHaveValue("");
   await weight.fill("20");
@@ -136,6 +141,7 @@ test("register, plan meals, read insights, plan and log workouts, sign out", asy
   await expect(weight).toHaveValue("20");
 
   // Sign out
+  await page.getByRole("button", { name: username }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/dietplan");
@@ -148,7 +154,7 @@ test("the pages fit a small phone", async ({ page }) => {
   const fits = async () => {
     const overflow = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
-      return [...document.querySelectorAll("nav button, nav a, main, form, input, select")]
+      return [...document.querySelectorAll("nav button, nav a, main, form, input, select, dialog")]
         .map((element) => element.getBoundingClientRect())
         .filter((box) => box.width && (box.right > width + 1 || box.left < -1)).length;
     });
@@ -179,7 +185,7 @@ test("the pages fit a small phone", async ({ page }) => {
   };
   for (const [path, heading] of Object.entries(ready)) {
     await page.goto(path);
-    await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport();
+    await expect(page.getByRole("button", { name: "More" })).toBeInViewport();
     if (path === "/kitchen") await expect(page.getByText(name).first()).toBeVisible();
     if (!["link", "button"].includes(heading)) await expect(page.getByRole("heading", { name: heading })).toBeVisible();
     await fits();
@@ -187,12 +193,14 @@ test("the pages fit a small phone", async ({ page }) => {
   await page.goto("/workout");
   await page.getByRole("button", { name: "Add A New Plan" }).click();
   await fits();
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport();
+  await fits();
 });
 
 test("custom food, saved meal, targets, diary, progress and suggestions", async ({ page }) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  page.on("dialog", (dialog) => dialog.accept());
   await signIn(page, "daily");
 
   // Targets
@@ -233,7 +241,7 @@ test("custom food, saved meal, targets, diary, progress and suggestions", async 
 
   // The saved meal goes into a plan in one step
   await page.getByRole("link", { name: "Diet Plans" }).click();
-  await page.getByRole("button", { name: "+ Add a New Plan" }).click();
+  await page.getByRole("button", { name: "Add a New Plan" }).click();
   await page.getByRole("textbox", { name: "Plan name" }).fill("Treat day");
   const picker = page.getByRole("combobox", { name: "Saved meal for Lunch" });
   await picker.selectOption({ label: "Sweet treat" });
@@ -285,6 +293,7 @@ test("custom food, saved meal, targets, diary, progress and suggestions", async 
   // Deleting the food leaves the diary's own record of it
   await page.getByRole("link", { name: "Kitchen" }).click();
   await page.getByRole("button", { name: "Delete Zed laddoo" }).click();
+  await confirmDelete(page);
   await expect(page.getByText("Food deleted.")).toBeVisible();
   await page.getByRole("link", { name: "Diary" }).click();
   await expect(page.getByText(/Zed laddoo \(/).first()).toBeVisible();

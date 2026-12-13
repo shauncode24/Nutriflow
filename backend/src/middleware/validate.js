@@ -6,7 +6,8 @@ export const validate = (schemas) => (req, res, next) => {
     if (!result.success) {
       const [{ path, message }] = result.error.issues;
       const field = path.join(".");
-      return res.status(400).json({ error: field ? `${field}: ${message}` : message });
+      // `field` lets the app put the message under the right input.
+      return res.status(400).json(field ? { error: `${field}: ${message}`, field } : { error: message });
     }
     req.valid[part] = result.data;
   }

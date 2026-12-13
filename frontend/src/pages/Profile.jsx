@@ -1,12 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import Sidebar from "../components/ui/Sidebar";
-import LoadState from "../components/ui/LoadState";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+import Field from "../components/ui/Field";
+import PageHeader from "../components/ui/PageHeader";
+import ThemeSwitch from "../components/ui/ThemeSwitch";
+import { FormAlert } from "../components/ui/errors";
+import { Loader, SkeletonText } from "../components/ui/loading";
+import { focusInvalid } from "../components/ui/focusInvalid";
+import { toast } from "../components/ui/toast";
+import { useAction } from "../hooks/useAction";
 import { useLoad } from "../hooks/useLoad";
 import { fetchProfile, saveProfile } from "../api/profileApi";
-import { errorMessage } from "../api/client";
+import { checkFields } from "../utils/checkFields";
 import { TARGET_LABELS } from "../utils/targets";
-import "../styles/Panels.css";
 
 const NUMBERS = [
   ["age", "Age (years)"],
@@ -36,17 +43,24 @@ const EMPTY = {
   activity: "",
   goal: "",
 };
+const RULES = {
+  sex: { required: true, message: "Choose female or male." },
+  age: { label: "your age", required: true, min: 18, max: 100 },
+  heightCm: { label: "your height", required: true, min: 100, max: 250 },
+  weightKg: { label: "your weight", required: true, min: 30, max: 300 },
+  activity: { required: true, message: "Choose an activity level." },
+  goal: { required: true, message: "Choose a goal." },
+};
 const number = (value) => (value === "" ? null : Number(value));
 
 export default function Profile() {
-  const { data, error, reload } = useLoad(fetchProfile);
+  const profile = useLoad(fetchProfile, "Couldn't load your profile");
   const [form, setForm] = useState(EMPTY);
   const [targets, setTargets] = useState(null);
-  const [status, setStatus] = useState({
-    saving: false,
-    error: "",
-    success: "",
-  });
+  const [errors, setErrors] = useState({});
+  const saving = useAction();
+  const formRef = useRef(null);
+  const { data } = profile;
 
   useEffect(() => {
     if (!data) return;
@@ -54,40 +68,44 @@ export default function Profile() {
     setTargets(data.targets);
   }, [data]);
 
+  const serverField = saving.error?.field && saving.error.field in EMPTY ? saving.error.field : null;
+  const errorFor = (key) => errors[key] ?? (serverField === key ? saving.error.message : undefined);
+
   const set = (key) => (e) => {
-    setStatus({ saving: false, error: "", success: "" });
+    saving.reset();
+    setErrors((current) => ({ ...current, [key]: undefined }));
     setForm({ ...form, [key]: e.target.value });
   };
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
-    setStatus({ saving: true, error: "", success: "" });
-    try {
-      const saved = await saveProfile({
-        ...form,
-        ...Object.fromEntries(NUMBERS.map(([key]) => [key, number(form[key])])),
-      });
-      setTargets(saved.targets);
-      setStatus({ saving: false, error: "", success: "Profile saved." });
-    } catch (err) {
-      setStatus({ saving: false, error: errorMessage(err), success: "" });
-    }
+    const found = checkFields(RULES, form);
+    setErrors(found);
+    if (Object.keys(found).length) return focusInvalid(formRef.current);
+    return saving.run(
+      async () => {
+        const saved = await saveProfile({
+          ...form,
+          ...Object.fromEntries(NUMBERS.map(([key]) => [key, number(form[key])])),
+        });
+        setTargets(saved.targets);
+        toast.success("Profile saved.");
+      },
+      { context: "Couldn't save your profile" }
+    );
   };
 
   return (
-    <div className="panel-page">
-      <Sidebar />
-      <main className="panels">
-        <h1>Profile and Targets</h1>
-        <section className="panel" aria-labelledby="about-title">
-          <h2 id="about-title">About you</h2>
-          <LoadState data={data} error={error} onRetry={reload} />
-          {data && (
-            <form onSubmit={submit} aria-label="Profile" noValidate className="panel-form">
+    <div className="stack">
+      <PageHeader title="Profile and targets" context="Used to work out your daily targets." />
+
+      <Card title="About you">
+        <Loader state={profile} skeleton={<SkeletonText lines={6} />} label="Loading your profile">
+          {() => (
+            <form ref={formRef} onSubmit={submit} aria-label="Profile" noValidate className="card-form">
               <div className="fields">
                 {CHOICES.map(([key, label, options]) => (
-                  <label className="field" key={key}>
-                    {label}
+                  <Field label={label} key={key} error={errorFor(key)}>
                     <select value={form[key]} onChange={set(key)}>
                       <option value="" disabled>
                         Choose…
@@ -98,52 +116,50 @@ export default function Profile() {
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                 ))}
                 {NUMBERS.map(([key, label]) => (
-                  <label className="field" key={key}>
-                    {label}
+                  <Field label={label} key={key} error={errorFor(key)}>
                     <input type="number" min="0" step="any" value={form[key]} onChange={set(key)} />
-                  </label>
+                  </Field>
                 ))}
               </div>
+              {!serverField && <FormAlert error={saving.error} />}
               <div className="toolbar">
-                <button type="submit" className="submit" disabled={status.saving}>
+                <Button type="submit" pending={saving.pending}>
                   Save profile
-                </button>
+                </Button>
               </div>
             </form>
           )}
-          {status.error && <div className="error-text">{status.error}</div>}
-          {status.success && (
-            <div className="success-text" role="status">
-              {status.success}
-            </div>
-          )}
-        </section>
+        </Loader>
+      </Card>
 
-        {targets && (
-          <section className="panel" aria-labelledby="targets-title">
-            <h2 id="targets-title">Your daily targets</h2>
-            <div className="tiles">
-              {TARGET_LABELS.map(([key, label, unit]) => (
-                <div className="tile" key={key}>
-                  {label}
-                  <strong>
-                    {targets[key]} {unit}
-                  </strong>
-                </div>
-              ))}
-            </div>
-            <p className="info-text">
-              Calories use the Mifflin–St Jeor formula. These are general guides, not medical advice.
-            </p>
-            <Link to="/diary" className="link-button">
-              Open the food diary
-            </Link>
-          </section>
-        )}
-      </main>
+      {targets && (
+        <Card title="Your daily targets">
+          <div className="tiles">
+            {TARGET_LABELS.map(([key, label, unit]) => (
+              <div className="tile" key={key}>
+                {label}
+                <strong>
+                  {targets[key]} {unit}
+                </strong>
+              </div>
+            ))}
+          </div>
+          <p className="info-text">
+            Calories use the Mifflin–St Jeor formula. These are general guides, not medical advice.
+          </p>
+          <Link to="/diary" className="link-button">
+            Open the food diary
+          </Link>
+        </Card>
+      )}
+
+      <Card title="Appearance">
+        <p className="info-text">Applies to this device as soon as you choose.</p>
+        <ThemeSwitch />
+      </Card>
     </div>
   );
 }

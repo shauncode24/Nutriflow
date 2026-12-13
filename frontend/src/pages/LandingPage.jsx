@@ -18,7 +18,7 @@ export default function LandingPage() {
         >
           NutriFlow
           <div className="landing header-actions">
-            <ThemeSwitch />
+            <ThemeSwitch compact />
             <Link to="/login" className="landing header-button">
               Sign Up
             </Link>

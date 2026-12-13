@@ -4,6 +4,7 @@ import axios from "axios";
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
   withCredentials: true,
+  timeout: 20000,
 });
 
 // Earlier versions kept the token here.
@@ -21,7 +22,7 @@ client.interceptors.response.use(undefined, (error) => {
   return Promise.reject(error);
 });
 
-export const errorMessage = (error, fallback = "Something went wrong. Please try again.") =>
-  error.response?.data?.error || fallback;
+// For the two requests that wait on an outside service.
+export const SLOW = { timeout: 90000 };
 
 export default client;

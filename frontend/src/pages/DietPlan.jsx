@@ -1,14 +1,21 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Plus, UtensilsCrossed } from "lucide-react";
 import NewPlanDivs from "../components/diet/NewPlanDivs";
 import Plans from "../components/diet/Plans";
 import DailySummary from "../components/diet/DailySummary";
-import Sidebar from "../components/ui/Sidebar";
+import Button from "../components/ui/Button";
+import EmptyState from "../components/ui/EmptyState";
+import PageHeader from "../components/ui/PageHeader";
+import { ConfirmDialog } from "../components/ui/Dialog";
+import { FieldError } from "../components/ui/errors";
+import { Loader, SkeletonCard } from "../components/ui/loading";
+import { toast } from "../components/ui/toast";
 import { MEALS, itemNutrients, usePlanEditor } from "../hooks/usePlanEditor";
+import { useAction } from "../hooks/useAction";
+import { useLoad } from "../hooks/useLoad";
 import { deletePlan, fetchPlans } from "../api/mealApi";
 import { fetchSavedMeals } from "../api/savedMealApi";
-import { errorMessage } from "../api/client";
-import { useLoad } from "../hooks/useLoad";
 import "../styles/DietPlan.css";
 
 const SECTIONS = {
@@ -26,34 +33,37 @@ const SECTIONS = {
 
 function DietPlan() {
   const navigate = useNavigate();
-  const [plans, setPlans] = useState(null);
-  const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      setPlans(await fetchPlans());
-      setError("");
-    } catch (err) {
-      setError(errorMessage(err, "Could not load your plans."));
-    }
-  }, []);
+  const plans = useLoad(fetchPlans, "Couldn't load your plans");
+  const editor = usePlanEditor({
+    onSaved: () => {
+      toast.success("Plan saved.");
+      plans.reload();
+    },
+  });
+  const { draft, saving } = editor;
+  const savedMeals = useLoad(fetchSavedMeals, "Couldn't load saved meals");
+  const opening = useAction();
+  const deleting = useAction();
+  const [doomed, setDoomed] = useState(null);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    if (opening.error) toast.error(opening.error);
+  }, [opening.error]);
+  useEffect(() => {
+    if (deleting.error) toast.error(deleting.error);
+  }, [deleting.error]);
 
-  const editor = usePlanEditor({ onSaved: load });
-  const { draft, status } = editor;
-  // Without them the editor still works, so a failure is not shown.
-  const { data: savedMeals } = useLoad(fetchSavedMeals);
+  const open = (planId) => opening.run(() => editor.open(planId), { key: planId, context: "Couldn't open the plan" });
 
-  const run = async (action) => {
-    setError("");
-    try {
-      await action();
-    } catch (err) {
-      setError(errorMessage(err));
-    }
+  const remove = async () => {
+    await deleting.run(
+      async () => {
+        await deletePlan(doomed.id);
+        await plans.reload();
+      },
+      { key: doomed.id, context: `Couldn't delete ${doomed.name}` }
+    );
+    setDoomed(null);
   };
 
   const totals = { calories: 0, proteins: 0, carbs: 0, fats: 0 };
@@ -62,57 +72,54 @@ function DietPlan() {
     for (const key of Object.keys(totals)) totals[key] += nutrients[key];
   }
 
+  const nameError = saving.error?.field === "name" ? saving.error.message : "";
+
   return (
     <div className="plan-default plan-body">
-      <Sidebar />
-
-      <div className="plan-default plan-header">
-        <div className="plan-default plan-header-title">Create Your Personal Diet Plan</div>
-        <div className="plan-default plan-header-subtitle">
-          Design a customized meal plan that fits your lifestyle and goals
-        </div>
-      </div>
-
-      {error && <div className="error-text">{error}</div>}
+      <PageHeader
+        title="Diet plans"
+        context="Plan your meals for a day and see what they add up to."
+        actions={
+          !draft && (
+            <Button onClick={editor.start}>
+              <Plus size={16} aria-hidden="true" /> Add a New Plan
+            </Button>
+          )
+        }
+      />
 
       {!draft && (
-        <div className="plan-default plan-main-section">
-          <div className="plan-default plan-main-section-header">
-            <div className="plan-default plan-main-section-title">Your Meal Plans</div>
-            <div className="plan-default plan-main-section-button-div">
-              <button className="plan-default plan-main-section-button" onClick={editor.start}>
-                + Add a New Plan
-              </button>
-            </div>
-          </div>
-
-          <div className="plan-default plan-main-section-body">
-            {!plans && !error && <div className="page-message">Loading your plans…</div>}
-            {plans?.map((plan) => (
-              <Plans
-                key={plan.id}
-                calories={plan.calories}
-                proteins={plan.proteins}
-                carbs={plan.carbs}
-                created={plan.createdAt}
-                planId={plan.id}
-                planName={plan.name}
-                deletePlan={() =>
-                  run(async () => {
-                    await deletePlan(plan.id);
-                    await load();
-                  })
-                }
-                onClick={() => run(() => editor.open(plan.id))}
-                onView={() => navigate(`/insights/${plan.id}`)}
-              />
-            ))}
-            {plans?.length === 0 && (
-              <div style={{ padding: 20, width: "100%", fontFamily: "Outfit", color: "var(--color-text-on-brand)" }}>
-                No meal plans found. Click "Add a New Plan" to get started!
-              </div>
-            )}
-          </div>
+        <div className="plan-list">
+          <Loader state={plans} skeleton={<SkeletonCard cards={3} />} label="Loading your plans">
+            {(list) =>
+              list.length === 0 ? (
+                <EmptyState title="No meal plans found." icon={UtensilsCrossed}>
+                  <Button variant="secondary" onClick={editor.start}>
+                    Create your first plan
+                  </Button>
+                </EmptyState>
+              ) : (
+                <div className="plan-default plan-main-section-body">
+                  {list.map((plan) => (
+                    <Plans
+                      key={plan.id}
+                      calories={plan.calories}
+                      proteins={plan.proteins}
+                      carbs={plan.carbs}
+                      created={plan.createdAt}
+                      planId={plan.id}
+                      planName={plan.name}
+                      opening={opening.pending === plan.id}
+                      pending={deleting.pending === plan.id}
+                      deletePlan={() => setDoomed(plan)}
+                      onClick={() => open(plan.id)}
+                      onView={() => navigate(`/insights/${plan.id}`)}
+                    />
+                  ))}
+                </div>
+              )
+            }
+          </Loader>
         </div>
       )}
 
@@ -127,9 +134,12 @@ function DietPlan() {
                 onKeyDown={(e) => e.key === "Enter" && editor.save()}
                 placeholder="Enter plan name"
                 aria-label="Plan name"
+                aria-invalid={nameError ? true : undefined}
+                aria-describedby={nameError ? "plan-name-error" : undefined}
                 maxLength={200}
                 className="plan-default plan-name"
               />
+              <FieldError id="plan-name-error">{nameError}</FieldError>
             </div>
             <div className="plan-default new-plan-divisions">
               {MEALS.map((meal) => (
@@ -154,12 +164,22 @@ function DietPlan() {
             proteins={Math.round(totals.proteins)}
             carbs={Math.round(totals.carbs)}
             fats={Math.round(totals.fats)}
-            saving={status.saving}
-            error={status.error}
+            saving={saving.pending}
+            error={nameError ? null : saving.error}
             onSave={editor.save}
             onCancel={editor.close}
           />
         </>
+      )}
+
+      {doomed && (
+        <ConfirmDialog
+          title={`Delete ${doomed.name}?`}
+          message="The plan and its foods are removed. This cannot be undone."
+          pending={Boolean(deleting.pending)}
+          onConfirm={remove}
+          onClose={() => setDoomed(null)}
+        />
       )}
     </div>
   );

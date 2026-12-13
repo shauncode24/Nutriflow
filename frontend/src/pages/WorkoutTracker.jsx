@@ -1,7 +1,10 @@
 import "../styles/WorkoutTracker.css";
 import SelectedPart from "../components/tracker/SelectedPart";
 import { useParams } from "react-router-dom";
-import Sidebar from "../components/ui/Sidebar";
+import Button from "../components/ui/Button";
+import PageHeader from "../components/ui/PageHeader";
+import { FormAlert } from "../components/ui/errors";
+import { Loader, SkeletonCard } from "../components/ui/loading";
 import { useWorkoutTracker } from "../hooks/useWorkoutTracker";
 
 export default function WorkoutTracker() {
@@ -10,12 +13,11 @@ export default function WorkoutTracker() {
   const {
     workout,
     values,
-    loadError,
-    status,
+    session,
+    saving,
     dayName,
     dateString,
     exercisesFor,
-    retry,
     goPreviousDate,
     goNextDate,
     change,
@@ -25,13 +27,11 @@ export default function WorkoutTracker() {
 
   return (
     <>
-      <Sidebar />
       <div className="default-tracker tracker-body">
-        <div className="default-tracker tracker-header">
-          <div className="default-tracker tracker-header-left">
-            Workout Tracker
-            <p>{workout?.workoutName}</p>
-          </div>
+        <PageHeader
+          title="Workout tracker"
+          context={workout?.workoutName}
+          actions={
           <div className="default-tracker tracker-header-right">
             <button type="button" aria-label="Previous day" onClick={goPreviousDate} className="default-tracker">
               <svg
@@ -65,20 +65,19 @@ export default function WorkoutTracker() {
               </svg>
             </button>
           </div>
-        </div>
+          }
+        />
 
-        {loadError && (
-          <div className="page-message">
-            <p className="error-text">{loadError}</p>
-            <button type="button" className="link-button" onClick={retry}>
-              Try again
-            </button>
-          </div>
-        )}
-        {!workout && !loadError && <p className="page-message">Loading...</p>}
-        {workout && muscles.length === 0 && (
-          <p className="page-message">Rest day. Nothing is planned for {dayName}.</p>
-        )}
+        <Loader
+          state={session}
+          skeleton={<SkeletonCard cards={2} />}
+          label="Loading your workout"
+          back={{ to: "/workout", label: "Back to your workouts" }}
+        >
+          {() =>
+            muscles.length === 0 && <p className="page-message">Rest day. Nothing is planned for {dayName}.</p>
+          }
+        </Loader>
 
         {workout && muscles.length > 0 && (
           <form onSubmit={save} noValidate style={{ display: "contents" }}>
@@ -94,11 +93,10 @@ export default function WorkoutTracker() {
                 />
               ))}
             </div>
-            {status.error && <div className="error-text">{status.error}</div>}
-            {status.success && <div className="success-text">{status.success}</div>}
-            <button type="submit" className="default-tracker track-button" disabled={status.saving}>
-              {status.saving ? "Saving…" : "Save Workout"}
-            </button>
+            <FormAlert error={saving.error} />
+            <Button type="submit" className="default-tracker track-button" pending={saving.pending}>
+              Save Workout
+            </Button>
           </form>
         )}
       </div>

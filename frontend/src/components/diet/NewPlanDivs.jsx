@@ -3,11 +3,12 @@ import FoodEntryForm from "./FoodEntryForm";
 import SavedMealPicker from "./SavedMealPicker";
 import { itemNutrients } from "../../hooks/usePlanEditor";
 import { reportFood } from "../../api/foodApi";
-import { errorMessage } from "../../api/client";
+import { toAppError } from "../../utils/errors";
+import { FormAlert } from "../ui/errors";
 
 function NewPlanDivs({ title, mealType, image, items, savedMeals, onAdd, onReplace, onRemove }) {
   const [editing, setEditing] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [reported, setReported] = useState([]);
 
   const submit = (entry) => {
@@ -26,10 +27,11 @@ function NewPlanDivs({ title, mealType, image, items, savedMeals, onAdd, onRepla
 
   const report = async (foodId) => {
     try {
+      setError(null);
       await reportFood(foodId);
       setReported((list) => [...list, foodId]);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(toAppError(err, "Couldn't send that report"));
     }
   };
 
@@ -49,8 +51,8 @@ function NewPlanDivs({ title, mealType, image, items, savedMeals, onAdd, onRepla
         onSubmit={submit}
         onCancel={editing && (() => setEditing(null))}
       />
-      <SavedMealPicker label={`Saved meal for ${title}`} meals={savedMeals} onAdd={addMeal} />
-      {error && <div className="error-text">{error}</div>}
+      <SavedMealPicker label={`Saved meal for ${title}`} state={savedMeals} onAdd={addMeal} />
+      <FormAlert error={error} />
 
       <div className="plan-default plan-divisions-display-div">
         <ul className="plan-default food-list">

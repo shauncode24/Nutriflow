@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
+import { Pencil, Trash2, X } from "lucide-react";
 import FoodEntryForm from "../diet/FoodEntryForm";
-import LoadState from "../ui/LoadState";
+import Button, { IconButton } from "../ui/Button";
+import Card from "../ui/Card";
+import Field from "../ui/Field";
+import { ConfirmDialog } from "../ui/Dialog";
+import { FormAlert } from "../ui/errors";
+import { Loader, RowPending, SkeletonRow } from "../ui/loading";
+import { toast } from "../ui/toast";
+import { useAction } from "../../hooks/useAction";
 import { useLoad } from "../../hooks/useLoad";
 import { createSavedMeal, deleteSavedMeal, fetchSavedMeals, updateSavedMeal } from "../../api/savedMealApi";
-import { errorMessage } from "../../api/client";
+import { invalid } from "../../utils/errors";
 
 const EMPTY = { id: null, name: "", items: [] };
 
@@ -11,14 +19,17 @@ let nextKey = 0;
 const withKey = (item) => ({ ...item, key: ++nextKey });
 
 export default function SavedMeals({ version }) {
-  const { data: meals, error, reload } = useLoad(fetchSavedMeals);
+  const meals = useLoad(fetchSavedMeals, "Couldn't load saved meals");
+  const { reload } = meals;
   const [draft, setDraft] = useState(EMPTY);
   const [editing, setEditing] = useState(null);
-  const [status, setStatus] = useState({
-    saving: false,
-    error: "",
-    success: "",
-  });
+  const [doomed, setDoomed] = useState(null);
+  const saving = useAction();
+  const deleting = useAction();
+
+  useEffect(() => {
+    if (deleting.error) toast.error(deleting.error);
+  }, [deleting.error]);
 
   // The foods above have changed.
   useEffect(() => {
@@ -26,13 +37,14 @@ export default function SavedMeals({ version }) {
   }, [version, reload]);
 
   const change = (update) => {
-    setStatus({ saving: false, error: "", success: "" });
+    saving.reset();
     setDraft(update);
   };
 
   const reset = () => {
     setDraft(EMPTY);
     setEditing(null);
+    saving.reset();
   };
 
   const submitItem = (entry) => {
@@ -45,38 +57,23 @@ export default function SavedMeals({ version }) {
     setEditing(null);
   };
 
-  const run = async (action, success) => {
-    setStatus({ saving: true, error: "", success: "" });
-    try {
-      await action();
-      setStatus({ saving: false, error: "", success });
-      await reload();
-    } catch (err) {
-      setStatus({ saving: false, error: errorMessage(err), success: "" });
-    }
-  };
-
   const save = () => {
-    if (!draft.name.trim()) return setStatus({ saving: false, error: "Enter a name.", success: "" });
-    if (draft.items.length === 0)
-      return setStatus({
-        saving: false,
-        error: "Add at least one food.",
-        success: "",
-      });
+    if (!draft.name.trim()) return saving.fail(invalid("Enter a name.", "name"));
+    if (draft.items.length === 0) return saving.fail(invalid("Add at least one food."));
     const body = {
       name: draft.name,
-      items: draft.items.map(({ foodId, quantity, unit }) => ({
-        foodId,
-        quantity,
-        unit,
-      })),
+      items: draft.items.map(({ foodId, quantity, unit }) => ({ foodId, quantity, unit })),
     };
-    return run(async () => {
-      if (draft.id) await updateSavedMeal(draft.id, body);
-      else await createSavedMeal(body);
-      reset();
-    }, "Meal saved.");
+    return saving.run(
+      async () => {
+        if (draft.id) await updateSavedMeal(draft.id, body);
+        else await createSavedMeal(body);
+        reset();
+        toast.success("Meal saved.");
+        await reload();
+      },
+      { context: "Couldn't save the meal" }
+    );
   };
 
   const open = (meal) => {
@@ -84,52 +81,50 @@ export default function SavedMeals({ version }) {
     setEditing(null);
   };
 
-  const remove = (meal) => {
-    if (!window.confirm(`Delete the saved meal ${meal.name}?`)) return;
-    run(async () => {
-      await deleteSavedMeal(meal.id);
-      if (draft.id === meal.id) reset();
-    }, "Meal deleted.");
+  const remove = async () => {
+    const meal = doomed;
+    await deleting.run(
+      async () => {
+        await deleteSavedMeal(meal.id);
+        if (draft.id === meal.id) reset();
+        toast.success("Meal deleted.");
+        await reload();
+      },
+      { key: meal.id, context: `Couldn't delete ${meal.name}` }
+    );
+    setDoomed(null);
   };
 
+  const nameError = saving.error?.field === "name" ? saving.error.message : "";
+
   return (
-    <section className="panel" aria-labelledby="meals-title">
-      <h2 id="meals-title">Saved meals</h2>
+    <Card title="Saved meals">
       <p className="info-text">Name a set of foods, then add them all at once to a plan or your diary.</p>
 
-      <label className="field">
-        Meal name
-        <input value={draft.name} onChange={(e) => change({ ...draft, name: e.target.value })} maxLength={100} />
-      </label>
+      <Field label="Meal name" error={nameError}>
+        <input
+          value={draft.name}
+          onChange={(e) => change({ ...draft, name: e.target.value })}
+          onKeyDown={(e) => e.key === "Enter" && save()}
+          maxLength={100}
+        />
+      </Field>
       <ul className="rows" aria-label="Foods in this meal">
         {draft.items.map((item) => (
           <li key={item.key}>
             <span>
               {item.name} ({item.quantity} {item.unit})
             </span>
-            <span>
-              <button
-                type="button"
-                className="link-button"
-                aria-label={`Change ${item.name}`}
-                onClick={() => setEditing(item)}
-              >
-                Change
-              </button>
-              <button
-                type="button"
-                className="link-button"
-                aria-label={`Remove ${item.name}`}
+            <span className="row-actions">
+              <IconButton label={`Change ${item.name}`} icon={Pencil} onClick={() => setEditing(item)} />
+              <IconButton
+                label={`Remove ${item.name}`}
+                icon={X}
                 onClick={() => {
-                  change((d) => ({
-                    ...d,
-                    items: d.items.filter((i) => i.key !== item.key),
-                  }));
+                  change((d) => ({ ...d, items: d.items.filter((i) => i.key !== item.key) }));
                   if (editing?.key === item.key) setEditing(null);
                 }}
-              >
-                Remove
-              </button>
+              />
             </span>
           </li>
         ))}
@@ -141,48 +136,50 @@ export default function SavedMeals({ version }) {
         onSubmit={submitItem}
         onCancel={editing && (() => setEditing(null))}
       />
+      {!nameError && <FormAlert error={saving.error} />}
       <div className="toolbar">
-        <button type="button" className="submit" onClick={save} disabled={status.saving}>
+        <Button pending={saving.pending} onClick={save}>
           {draft.id ? "Update meal" : "Save meal"}
-        </button>
+        </Button>
         {(draft.id || draft.name || draft.items.length > 0) && (
-          <button type="button" className="link-button" onClick={reset}>
+          <Button variant="ghost" onClick={reset}>
             Clear
-          </button>
+          </Button>
         )}
       </div>
-      {status.error && <div className="error-text">{status.error}</div>}
-      {status.success && (
-        <div className="success-text" role="status">
-          {status.success}
-        </div>
-      )}
 
-      <LoadState data={meals} error={error} onRetry={reload} />
-      {meals?.length === 0 && <p className="info-text">No saved meals yet.</p>}
-      <ul className="rows">
-        {meals?.map((meal) => (
-          <li key={meal.id}>
-            <span>
-              <strong>{meal.name}</strong> — {Math.round(meal.calories)} kcal:{" "}
-              {meal.items.map((i) => i.name).join(", ")}
-            </span>
-            <span>
-              <button type="button" className="link-button" aria-label={`Edit ${meal.name}`} onClick={() => open(meal)}>
-                Edit
-              </button>
-              <button
-                type="button"
-                className="link-button"
-                aria-label={`Delete ${meal.name}`}
-                onClick={() => remove(meal)}
-              >
-                Delete
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+      <Loader state={meals} skeleton={<SkeletonRow />} label="Loading saved meals">
+        {(list) =>
+          list.length === 0 ? (
+            <p className="info-text">No saved meals yet.</p>
+          ) : (
+            <ul className="rows">
+              {list.map((meal) => (
+                <RowPending key={meal.id} pending={deleting.pending === meal.id}>
+                  <span>
+                    <strong>{meal.name}</strong> — {Math.round(meal.calories)} kcal:{" "}
+                    {meal.items.map((i) => i.name).join(", ")}
+                  </span>
+                  <span className="row-actions">
+                    <IconButton label={`Edit ${meal.name}`} icon={Pencil} onClick={() => open(meal)} />
+                    <IconButton label={`Delete ${meal.name}`} icon={Trash2} onClick={() => setDoomed(meal)} />
+                  </span>
+                </RowPending>
+              ))}
+            </ul>
+          )
+        }
+      </Loader>
+
+      {doomed && (
+        <ConfirmDialog
+          title={`Delete the saved meal ${doomed.name}?`}
+          message="Plans and diary days that already use it are not changed."
+          pending={Boolean(deleting.pending)}
+          onConfirm={remove}
+          onClose={() => setDoomed(null)}
+        />
+      )}
+    </Card>
   );
 }

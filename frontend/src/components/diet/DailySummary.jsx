@@ -1,4 +1,6 @@
+import Button from "../ui/Button";
 import Quantities from "../ui/Quantities";
+import { FormAlert } from "../ui/errors";
 
 function DailySummary({ cals, proteins, carbs, fats, saving, error, onSave, onCancel }) {
   return (
@@ -15,14 +17,14 @@ function DailySummary({ cals, proteins, carbs, fats, saving, error, onSave, onCa
         <Quantities title={`${carbs}g`} subtitle="Carbs" />
         <Quantities title={`${fats}g`} subtitle="Fats" />
       </div>
-      {error && <div className="error-text">{error}</div>}
+      <FormAlert error={error} />
       <div className="plan-actions">
-        <button className="plan-default daily-summary-footer-btn final-submit" onClick={onSave} disabled={saving}>
-          {saving ? "Saving…" : "Save Diet Plan"}
-        </button>
-        <button type="button" className="plan-default daily-summary-footer-btn" onClick={onCancel}>
+        <Button className="plan-default daily-summary-footer-btn final-submit" pending={saving} onClick={onSave}>
+          Save Diet Plan
+        </Button>
+        <Button variant="secondary" className="plan-default daily-summary-footer-btn" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   );

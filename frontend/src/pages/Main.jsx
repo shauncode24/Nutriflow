@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Card from "../components/ui/Cards";
-import Sidebar from "../components/ui/Sidebar";
+import PageHeader from "../components/ui/PageHeader";
 import { useUser } from "../hooks/useUser";
 import "../styles/Main.css";
 
@@ -145,7 +145,10 @@ function Main() {
   return (
     <>
       <div className="main-default main-body">
-        <Sidebar />
+        <PageHeader
+          title="Today"
+          context={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+        />
 
         <div className="main-default content">
           <div className="main-default hero-main">

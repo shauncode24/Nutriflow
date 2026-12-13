@@ -1,8 +1,5 @@
 :where(.page-insights) .insights-body,
 :where(.page-insights) .meal-level-analysis p,
-:where(.page-insights) .header-div,
-:where(.page-insights) .title,
-:where(.page-insights) .subtitle,
 :where(.page-insights) .plan-details,
 :where(.page-insights) .plan-name,
 :where(.page-insights) .plan-status,
@@ -51,27 +48,6 @@
   justify-content: center;
   gap: 20px;
   padding: 20px 0px;
-}
-
-:where(.page-insights) .header-div {
-  height: 130px;
-  width: 100%;
-  gap: 10px;
-  width: 90%;
-}
-
-:where(.page-insights) .title {
-  height: 40%;
-  width: 100%;
-  font-size: 2.5rem;
-  font-weight: 700;
-}
-
-:where(.page-insights) .subtitle {
-  height: 20%;
-  width: 100%;
-  font-weight: 300;
-  font-size: 1.1rem;
 }
 
 :where(.page-insights) .plan-details {

@@ -12,53 +12,40 @@ import {
 } from "recharts";
 import { ResponsiveContainer } from "recharts";
 import DailyAnalysis from "../components/insights/DailyAnalysis";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { fetchInsights } from "../api/insightApi";
-import { errorMessage } from "../api/client";
-import Sidebar from "../components/ui/Sidebar";
+import PageHeader from "../components/ui/PageHeader";
+import { ErrorBoundary, PageError } from "../components/ui/errors";
+import { LongWait, SkeletonCard, SkeletonText } from "../components/ui/loading";
+import { useLoad } from "../hooks/useLoad";
 import { buildChartData, getColor } from "../hooks/useInsights";
 
 // Protein, carbs, fats: the order of the pie data.
 const COLORS = ["var(--color-protein)", "var(--color-carbs)", "var(--color-fat)"];
 
+const BACK = { to: "/dietplan", label: "Back to your plans" };
+
 function Insights() {
   const { planId } = useParams();
-  const [state, setState] = useState({ data: null, error: "" });
+  const load = useCallback(() => fetchInsights(planId), [planId]);
+  const { data, error, reload } = useLoad(load, "Couldn't load the insights");
 
-  const load = useCallback(() => {
-    setState({ data: null, error: "" });
-    fetchInsights(planId)
-      .then((data) => setState({ data, error: "" }))
-      .catch((err) => setState({ data: null, error: errorMessage(err, "Could not load the insights.") }));
-  }, [planId]);
-
-  useEffect(load, [load]);
-
-  if (!state.data) {
+  if (error) return <PageError error={error} onRetry={reload} back={BACK} />;
+  if (!data) {
     return (
-      <>
-        <Sidebar />
-        <div className="page-message">
-          {state.error ? (
-            <>
-              <p className="error-text">{state.error}</p>
-              <button type="button" className="link-button" onClick={load}>
-                Try again
-              </button>
-            </>
-          ) : (
-            <p>Analysing your plan. This can take up to a minute…</p>
-          )}
-          <p>
-            <Link to="/dietplan">Back to your plans</Link>
-          </p>
-        </div>
-      </>
+      <div className="stack">
+        <PageHeader title="Insights" />
+        <LongWait message="Analysing your plan. This can take up to a minute…" back={BACK}>
+          <SkeletonText />
+          <SkeletonCard cards={3} />
+        </LongWait>
+      </div>
     );
   }
 
-  const { plan: planDetails, insights: insightsObject } = state.data;
+  const { plan: planDetails, insights: insightsObject } = data;
   const receviedFoods = Object.fromEntries(
     ["Breakfast", "Lunch", "Dinner", "Snack"].map((meal) => [meal, planDetails.items.filter((i) => i.mealType === meal)])
   );
@@ -66,12 +53,16 @@ function Insights() {
 
   return (
     <>
-      <Sidebar />
       <div className="insights-body">
-        <div className="header-div">
-          <div className="title">NutriAnalyzer</div>
-          <div className="subtitle">Analyze your meals</div>
-        </div>
+        <PageHeader
+          title="Insights"
+          context="What the analysis says about this plan."
+          actions={
+            <Link to={BACK.to} className="btn btn-secondary">
+              <ArrowLeft size={16} aria-hidden="true" /> {BACK.label}
+            </Link>
+          }
+        />
 
         <div className="plan-details">
           <div className="plan-name">{planDetails.name}</div>
@@ -95,6 +86,7 @@ function Insights() {
           </div>
         </div>
 
+        <ErrorBoundary>
         <div className="graphs-div">
           <div className="graph-1">
             <p>Macronutrient Distribution</p>
@@ -258,6 +250,8 @@ function Insights() {
             </div>
           </div>
         </div>
+
+        </ErrorBoundary>
 
         <div className="meal-level-analysis">
           <p>Detailed Meal Breakdown</p>
