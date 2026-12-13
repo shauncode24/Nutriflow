@@ -172,7 +172,7 @@ function Main() {
               image="https://freesvg.org/img/mealplate.png"
               description="Track your nutrition, plan healthy meals, and maintain a balanced diet with daily tracking and smarter food choices."
               buttontitle="Log Meal"
-              link="/dietplan"
+              link="/diary"
             />
             <Card
               title="Track Your Workout"
