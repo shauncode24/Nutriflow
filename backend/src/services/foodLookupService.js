@@ -4,6 +4,7 @@ import { z } from "zod";
 import pool from "../config/db.js";
 import { HttpError } from "../config/httpError.js";
 import { addUserAlias, findByNames, findConfidentMatch, normalise, toPublicFood } from "./foodService.js";
+import { getPortions, withPortion } from "./portions.js";
 import { generateJson } from "./geminiClient.js";
 
 export const DAILY_LOOKUPS = 30;
@@ -117,7 +118,7 @@ async function save(userId, food) {
 export async function resolveFood(userId, text) {
   const query = normalise(text);
 
-  const match = await findConfidentMatch(query);
+  const match = await findConfidentMatch(userId, query);
   if (match) return toPublicFood(match);
 
   // Exactly this name, but reported as wrong: do not ask again.
@@ -159,5 +160,5 @@ export async function resolveFood(userId, text) {
   await addUserAlias(food.id, query);
   await finish(lookup, "found", { foodId: food.id });
   if (food.reported_at) throw notFound();
-  return toPublicFood(food);
+  return toPublicFood(withPortion(food, await getPortions(userId)));
 }
