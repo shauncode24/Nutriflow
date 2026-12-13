@@ -21,7 +21,7 @@ export const createPlan = async (req, res) => {
       req.userId,
       name,
     ]);
-    await saveItems(client, created.rows[0].id, items);
+    await saveItems(client, req.userId, created.rows[0].id, items);
     return created.rows[0].id;
   });
   res.status(201).json(await loadPlan(planId, req.userId));
@@ -37,7 +37,7 @@ export const updatePlan = async (req, res) => {
       req.userId,
     ]);
     if (updated.rowCount === 0) return false;
-    await saveItems(client, planId, items);
+    await saveItems(client, req.userId, planId, items);
     return true;
   });
   if (!found) return missing(res);

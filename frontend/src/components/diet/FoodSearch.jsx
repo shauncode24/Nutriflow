@@ -79,6 +79,7 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
               onClick={() => pick(food)}
             >
               {food.name}
+              {food.isCustom && <span className="mine-tag">Mine</span>}
               {food.isEstimated && <span className="estimated-tag">Estimated</span>}
             </li>
           ))}
