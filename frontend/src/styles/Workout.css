@@ -1,19 +1,11 @@
-body {
-  margin: 0%;
-  padding: 0%;
-  height: 100%;
-  width: 100%;
-  font-family: "Outfit", sans-serif;
-}
-
-.default {
+:where(.page-workout) .default {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.workout-body {
+:where(.page-workout) .workout-body {
   width: 100%;
   padding: 0px 0px;
   gap: 20px;
@@ -22,23 +14,23 @@ body {
   justify-content: flex-start;
 }
 
-.display-workouts-body {
+:where(.page-workout) .display-workouts-body {
 }
 
-.page-header {
+:where(.page-workout) .page-header {
   width: 100%;
   height: 70px;
   background-color: #c5c9cf;
   margin-bottom: 30px;
 }
 
-.workout-header {
+:where(.page-workout) .workout-header {
   width: 90%;
   height: 200px;
   gap: 5px;
 }
 
-.workout-header-top {
+:where(.page-workout) .workout-header-top {
   height: 60%;
   width: 100%;
   align-items: flex-start;
@@ -47,13 +39,13 @@ body {
   color: #0c2641;
 }
 
-.workout-header-top p {
+:where(.page-workout) .workout-header-top p {
   font-size: 1.1rem;
   font-weight: 300;
   color: #4a4a4a;
 }
 
-.workout-header-bottom {
+:where(.page-workout) .workout-header-bottom {
   height: 40%;
   width: 100%;
   background-color: #ffffff;
@@ -66,7 +58,7 @@ body {
   color: #0f2e4d;
 }
 
-.workout-header-bottom-left {
+:where(.page-workout) .workout-header-bottom-left {
   height: 100%;
   width: 75%;
   align-items: flex-start;
@@ -75,14 +67,14 @@ body {
   font-weight: 500;
 }
 
-.workout-header-bottom-right {
+:where(.page-workout) .workout-header-bottom-right {
   height: 100%;
   width: 35%;
   align-items: flex-end;
   padding-right: 20px;
 }
 
-.workout-header-bottom-right button {
+:where(.page-workout) .workout-header-bottom-right button {
   height: fit-content;
   width: fit-content;
   padding: 15px 20px;
@@ -98,7 +90,7 @@ body {
   font-size: 0.9rem;
 }
 
-.workout-header-bottom-right button:hover {
+:where(.page-workout) .workout-header-bottom-right button:hover {
   background-color: #005dc1;
   box-shadow: 0 10px 10px rgba(45, 125, 210, 0.25);
   transform: translateY(-3px);
@@ -116,7 +108,7 @@ body {
 .display-workouts-button-div {
 } */
 
-.display-workouts-body {
+:where(.page-workout) .display-workouts-body {
   flex-direction: row;
   justify-content: flex-start;
   gap: 5px;
@@ -126,27 +118,27 @@ body {
   background-color: transparent;
 }
 
-.display-workouts-body::-webkit-scrollbar {
+:where(.page-workout) .display-workouts-body::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
-.display-workouts-body::-webkit-scrollbar-track {
+:where(.page-workout) .display-workouts-body::-webkit-scrollbar-track {
   background: #e8f2fa;
   border-radius: 10px;
 }
 
-.display-workouts-body::-webkit-scrollbar-thumb {
+:where(.page-workout) .display-workouts-body::-webkit-scrollbar-thumb {
   background: #a3c8e4;
   border-radius: 10px;
   border: 2px solid #e8f2fa;
 }
 
-.display-workouts-body::-webkit-scrollbar-thumb:hover {
+:where(.page-workout) .display-workouts-body::-webkit-scrollbar-thumb:hover {
   background: #7fb3d5;
 }
 
-.display-workout {
+:where(.page-workout) .display-workout {
   min-width: 100%;
   height: 150px;
   border: 1px solid #d7d7d7;
@@ -155,11 +147,11 @@ body {
   transition: 0.3s all ease;
 }
 
-.display-workout:hover {
+:where(.page-workout) .display-workout:hover {
   border: 1px solid #3787ff;
 }
 
-.display-workouts-body-title {
+:where(.page-workout) .display-workouts-body-title {
   width: 100%;
   height: 30%;
   background-color: #ffffff;
@@ -170,7 +162,7 @@ body {
   border-radius: 10px 10px 0px 0px;
 }
 
-.display-workouts-body-desc {
+:where(.page-workout) .display-workouts-body-desc {
   width: 100%;
   height: 25%;
   background-color: #ffffff;
@@ -179,7 +171,7 @@ body {
   font-weight: 300;
 }
 
-.buttons {
+:where(.page-workout) .buttons {
   width: 100%;
   height: 45%;
   background-color: #f6f7f8;
@@ -190,7 +182,7 @@ body {
   border-radius: 0px 0px 10px 10px;
 }
 
-.action-btn {
+:where(.page-workout) .action-btn {
   padding: 5px 15px;
   border-radius: 8px;
   background-color: transparent;
@@ -198,29 +190,29 @@ body {
   cursor: pointer;
 }
 
-.pause {
+:where(.page-workout) .pause {
   border: 1px solid #d97706;
   color: #c97e41;
   transition: 0.5s all ease;
 }
 
-.pause:hover {
+:where(.page-workout) .pause:hover {
   background-color: #d97706;
   color: #ffffff;
 }
 
-.view {
+:where(.page-workout) .view {
   border: 1px solid #3b82f6;
   color: #2d7dd2;
   transition: 0.5s all ease;
 }
 
-.view:hover {
+:where(.page-workout) .view:hover {
   background-color: #3b82f6;
   color: #ffffff;
 }
 
-.track {
+:where(.page-workout) .track {
   border: 1px solid #059669;
   font-size: 0.85rem;
   font-weight: 400;
@@ -229,23 +221,23 @@ body {
   transition: 0.5s all ease;
 }
 
-.track:hover {
+:where(.page-workout) .track:hover {
   background-color: #059669;
   color: #ffffff;
 }
 
-.delete {
+:where(.page-workout) .delete {
   border: 1px solid #dc2626;
   color: #e63946;
   transition: 0.5s all ease;
 }
 
-.delete:hover {
+:where(.page-workout) .delete:hover {
   background-color: #dc2626;
   color: #ffffff;
 }
 
-.workout-main {
+:where(.page-workout) .workout-main {
   height: 100%;
   width: 90%;
   background-color: white;
@@ -255,7 +247,7 @@ body {
   margin-bottom: 20px;
 }
 
-.header-div {
+:where(.page-workout) .header-div {
   height: 120px;
   width: 100%;
   background-color: #434ee7;
@@ -266,7 +258,7 @@ body {
   border-radius: 10px 10px 0px 0px;
 }
 
-.header {
+:where(.page-workout) .header {
   height: 60%;
   width: 95%;
   /* background-color: #bc4848; */
@@ -275,7 +267,7 @@ body {
   font-weight: 500;
 }
 
-.subheading {
+:where(.page-workout) .subheading {
   height: 40%;
   width: 95%;
   /* background-color: #a93434; */
@@ -284,25 +276,25 @@ body {
   font-weight: 300;
 }
 
-.name-div,
-.days-div,
-.muscles-div,
-.exercises-div,
-.output-div {
+:where(.page-workout) .name-div,
+:where(.page-workout) .days-div,
+:where(.page-workout) .muscles-div,
+:where(.page-workout) .exercises-div,
+:where(.page-workout) .output-div {
   background-color: #f5f6f6;
   border-radius: 15px;
   padding: 30px;
   width: 95%;
 }
 
-.name-div {
+:where(.page-workout) .name-div {
   height: 150px;
   width: 95%;
   gap: 10px;
   padding: 25px 30px;
 }
 
-.name {
+:where(.page-workout) .name {
   height: 30%;
   width: 100%;
   /* background-color: aquamarine; */
@@ -311,14 +303,14 @@ body {
   font-weight: 500;
 }
 
-.input-name-div {
+:where(.page-workout) .input-name-div {
   height: 50%;
   width: 100%;
   /* background-color: aquamarine; */
   align-items: flex-start;
 }
 
-.input-name-div input {
+:where(.page-workout) .input-name-div input {
   height: 100%;
   width: 100%;
   border: 1px solid #d1d5db;
@@ -327,11 +319,11 @@ body {
   outline: none;
 }
 
-.input-name-div input:focus {
+:where(.page-workout) .input-name-div input:focus {
   outline: 1px solid #c1c5cb;
 }
 
-.days-div {
+:where(.page-workout) .days-div {
   height: fit-content;
   width: 95%;
   /* background-color: aqua; */
@@ -340,7 +332,7 @@ body {
   gap: 15px;
 }
 
-.days-div-title {
+:where(.page-workout) .days-div-title {
   height: 20%;
   width: 100%;
   /* background-color: aquamarine; */
@@ -349,7 +341,7 @@ body {
   font-weight: 500;
 }
 
-.days {
+:where(.page-workout) .days {
   height: fit-content;
   width: 100%;
   /* background-color: aquamarine; */
@@ -358,7 +350,7 @@ body {
   gap: 10px;
 }
 
-.day {
+:where(.page-workout) .day {
   height: fit-content;
   width: calc(50% - 5px);
   padding: 17px;
@@ -370,24 +362,24 @@ body {
   transition: all 0.5s ease;
 }
 
-.day:hover {
+:where(.page-workout) .day:hover {
   background-color: #434ee7;
   border: 1px solid #434ee7;
   color: white;
 }
 
-.selected {
+:where(.page-workout) .selected {
   background-color: #434ee7;
   border: 1px solid #434ee7;
   color: white;
 }
 
-.muscles-div {
+:where(.page-workout) .muscles-div {
   height: fit-content;
   gap: 15px;
 }
 
-.muscles-div-title {
+:where(.page-workout) .muscles-div-title {
   height: 25%;
   width: 100%;
   /* background-color: aliceblue; */
@@ -396,14 +388,14 @@ body {
   align-items: flex-start;
 }
 
-.muscles-body {
+:where(.page-workout) .muscles-body {
   height: fit-content;
   width: 100%;
   /* background-color: aliceblue; */
   gap: 15px;
 }
 
-.select-div {
+:where(.page-workout) .select-div {
   width: 100%;
   height: fit-content;
   background-color: white;
@@ -414,7 +406,7 @@ body {
   padding: 10px 15px;
 }
 
-.select-day {
+:where(.page-workout) .select-day {
   width: 20%;
   height: 100%;
   /* background-color: beige; */
@@ -422,7 +414,7 @@ body {
   padding-left: 5px;
 }
 
-.select-muscle {
+:where(.page-workout) .select-muscle {
   width: 80%;
   height: fit-content;
   /* background-color: beige; */
@@ -431,7 +423,7 @@ body {
   padding: 0px 15px;
 }
 
-.select-muscle select {
+:where(.page-workout) .select-muscle select {
   width: 30%;
   height: fit-content;
   padding: 10px;
@@ -445,7 +437,7 @@ body {
   outline: none;
 }
 
-.individual-day-muscle {
+:where(.page-workout) .individual-day-muscle {
   height: fit-content;
   width: fit-content;
   background-color: #dbeafe;
@@ -457,12 +449,12 @@ body {
   text-transform: capitalize;
 }
 
-.individual-day-muscle-cross {
+:where(.page-workout) .individual-day-muscle-cross {
   color: red;
   cursor: pointer;
 }
 
-.selected-muscle {
+:where(.page-workout) .selected-muscle {
   width: 60%;
   height: fit-content;
   /* background-color: #7e0a96; */
@@ -473,12 +465,12 @@ body {
   justify-content: flex-start;
 }
 
-.exercises-div {
+:where(.page-workout) .exercises-div {
   height: fit-content;
   gap: 15px;
 }
 
-.exercises-title {
+:where(.page-workout) .exercises-title {
   height: 40px;
   width: 100%;
   /* background-color: antiquewhite; */
@@ -487,7 +479,7 @@ body {
   font-weight: 500;
 }
 
-.exercises-options-div {
+:where(.page-workout) .exercises-options-div {
   height: 45px;
   width: 100%;
   /* background-color: antiquewhite; */
@@ -496,7 +488,7 @@ body {
   gap: 20px;
 }
 
-.exercises-dropdown {
+:where(.page-workout) .exercises-dropdown {
   height: 75%;
   width: fit-content;
   padding: 0px 10px;
@@ -507,7 +499,7 @@ body {
   text-transform: capitalize;
 }
 
-.exercises-subtitle {
+:where(.page-workout) .exercises-subtitle {
   height: 20px;
   width: 100%;
   /* background-color: antiquewhite; */
@@ -515,14 +507,14 @@ body {
   text-transform: capitalize;
 }
 
-.exercises-body {
+:where(.page-workout) .exercises-body {
   height: fit-content;
   width: 100%;
   /* background-color: rgb(221, 176, 117); */
   gap: 10px;
 }
 
-.exercise-div {
+:where(.page-workout) .exercise-div {
   height: fit-content;
   width: 100%;
   background-color: white;
@@ -533,13 +525,13 @@ body {
   flex-direction: row;
 }
 
-.exercise-img-div {
+:where(.page-workout) .exercise-img-div {
   height: fit-content;
   width: fit-content;
   background-color: #333;
 }
 
-.row-1 {
+:where(.page-workout) .row-1 {
   height: 100%;
   width: 90%;
   padding: 10px;
@@ -547,7 +539,7 @@ body {
   gap: 15px;
 }
 
-.exercise-heading {
+:where(.page-workout) .exercise-heading {
   height: 40%;
   width: 100%;
   /* background-color: rgb(84, 159, 225); */
@@ -555,7 +547,7 @@ body {
   gap: 10px;
 }
 
-.exercise-title {
+:where(.page-workout) .exercise-title {
   height: 100%;
   width: 90%;
   padding: 10px 0px;
@@ -567,13 +559,13 @@ body {
   border-bottom: 1px solid #e0e4ea;
 }
 
-.exercise-button-div {
+:where(.page-workout) .exercise-button-div {
   height: 100%;
   width: 10%;
   /* background-color: rgb(255, 147, 6); */
 }
 
-.exercise-button {
+:where(.page-workout) .exercise-button {
   height: 40px;
   width: 100%;
   background-color: #3b82f6;
@@ -587,13 +579,13 @@ body {
   transition: 0.5s all ease;
 }
 
-.exercise-button:hover {
+:where(.page-workout) .exercise-button:hover {
   background-color: rgb(0, 110, 220);
   box-shadow: 0px 0px 10px rgba(45, 125, 210, 0.6);
   transform: scale(1.01);
 }
 
-.exercise-body {
+:where(.page-workout) .exercise-body {
   height: fit-content;
   width: 90%;
   /* background-color: rgb(89, 74, 55); */
@@ -603,12 +595,12 @@ body {
   color: #707070;
 }
 
-.output-div {
+:where(.page-workout) .output-div {
   height: fit-content;
   gap: 10px;
 }
 
-.output-title {
+:where(.page-workout) .output-title {
   height: 40px;
   width: 100%;
   /* background-color: rgb(144, 185, 185); */
@@ -617,14 +609,14 @@ body {
   font-weight: 500;
 }
 
-.output-body {
+:where(.page-workout) .output-body {
   height: fit-content;
   width: 100%;
   /* background-color: rgb(151, 248, 248); */
   gap: 10px;
 }
 
-.added-day-div {
+:where(.page-workout) .added-day-div {
   height: fit-content;
   width: 100%;
   background-color: white;
@@ -634,7 +626,7 @@ body {
   padding: 15px;
 }
 
-.added-day-div-title {
+:where(.page-workout) .added-day-div-title {
   height: 40px;
   width: 100%;
   /* background-color: rgb(230, 241, 241); */
@@ -646,21 +638,21 @@ body {
   color: white;
 }
 
-.added-day-div-content {
+:where(.page-workout) .added-day-div-content {
   height: fit-content;
   width: 100%;
   /* background-color: aliceblue; */
   gap: 10px;
 }
 
-.specific-div {
+:where(.page-workout) .specific-div {
   width: 100%;
   align-items: flex-start;
   text-transform: capitalize;
   gap: 10px;
 }
 
-.specific-div p {
+:where(.page-workout) .specific-div p {
   width: 100%;
   margin: 10px 0px;
   padding-bottom: 10px;
@@ -671,7 +663,7 @@ body {
   outline: 1px solid red;
 } */
 
-.exercise-added-div {
+:where(.page-workout) .exercise-added-div {
   height: fit-content;
   width: 100%;
   background-color: #f1f4f6;
@@ -682,21 +674,21 @@ body {
   align-items: center;
 }
 
-.exercise-added-title {
+:where(.page-workout) .exercise-added-title {
   height: 100%;
   width: 35%;
   /* background-color: rosybrown; */
   align-items: flex-start;
 }
 
-.exercise-added-sets {
+:where(.page-workout) .exercise-added-sets {
   height: 100%;
   width: 15%;
   /* background-color: rosybrown; */
 }
 
-.exercise-added-reps input,
-.exercise-added-sets input {
+:where(.page-workout) .exercise-added-reps input,
+:where(.page-workout) .exercise-added-sets input {
   height: 35px;
   width: 70px;
   border: 1px solid #e5e7eb;
@@ -706,7 +698,7 @@ body {
   padding-left: 7px;
 }
 
-.exercise-added-reps {
+:where(.page-workout) .exercise-added-reps {
   height: fit-content;
   width: 45%;
   /* background-color: rosybrown; */
@@ -715,21 +707,21 @@ body {
   gap: 15px;
 }
 
-.delete-icon {
+:where(.page-workout) .delete-icon {
   height: 100%;
   width: 5%;
   color: red;
   cursor: pointer;
 }
 
-.footer-div {
+:where(.page-workout) .footer-div {
   height: 80px;
   width: 100%;
   background-color: #434ee7;
   border-radius: 0px 0px 10px 10px;
 }
 
-.footer-button {
+:where(.page-workout) .footer-button {
   height: 40px;
   width: 200px;
   border-radius: 10px;
@@ -742,12 +734,12 @@ body {
   cursor: pointer;
 }
 
-.footer-button:hover {
+:where(.page-workout) .footer-button:hover {
   background-color: #000000;
   color: white;
 }
 
-.no-workouts {
+:where(.page-workout) .no-workouts {
   cursor: not-allowed;
   background-color: #cbd1d8;
 }
@@ -760,12 +752,12 @@ body {
   background-color: #059669;
 } */
 
-.no-workouts:hover {
+:where(.page-workout) .no-workouts:hover {
   background-color: #c1c5cb;
   color: black;
 }
 
-.exercise-placeholder {
+:where(.page-workout) .exercise-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -773,4 +765,63 @@ body {
   height: 100px;
   font-size: 2.5rem;
   background: #e2e8f0;
+}
+
+@media (max-width: 600px) {
+  :where(.page-workout) .name-div,
+  :where(.page-workout) .days-div,
+  :where(.page-workout) .muscles-div,
+  :where(.page-workout) .exercises-div,
+  :where(.page-workout) .output-div {
+    padding: 14px;
+  }
+
+  :where(.page-workout) .select-div,
+  :where(.page-workout) .select-muscle,
+  :where(.page-workout) .exercise-added-div {
+    flex-wrap: wrap;
+  }
+
+  :where(.page-workout) .select-day,
+  :where(.page-workout) .select-muscle,
+  :where(.page-workout) .exercise-added-title,
+  :where(.page-workout) .exercise-added-reps {
+    width: 100%;
+  }
+
+  :where(.page-workout) .select-muscle {
+    padding: 0;
+  }
+
+  :where(.page-workout) .selected-muscle {
+    width: 100%;
+    padding: 6px 0;
+  }
+
+  :where(.page-workout) .select-muscle select {
+    width: 100%;
+  }
+
+  :where(.page-workout) .exercise-added-sets,
+  :where(.page-workout) .delete-icon {
+    width: auto;
+  }
+
+  :where(.page-workout) .delete-icon {
+    margin-left: auto;
+  }
+
+  :where(.page-workout) .row-1 {
+    min-width: 0;
+    padding: 4px;
+  }
+
+  :where(.page-workout) .exercise-heading {
+    flex-wrap: wrap;
+  }
+
+  :where(.page-workout) .exercise-title,
+  :where(.page-workout) .exercise-button-div {
+    width: 100%;
+  }
 }

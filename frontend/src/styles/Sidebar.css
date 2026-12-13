@@ -1,0 +1,126 @@
+/* The navigation, shared by every signed-in page. */
+.main-default {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* It takes its own space at the top, so it never covers a page. */
+.main-default.sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-self: stretch;
+  width: 100%;
+  height: 80px;
+  padding: 0 25px;
+  background: #1e40af;
+  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.05);
+  color: white;
+  font-family: "Outfit", sans-serif;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  letter-spacing: 1px;
+}
+
+.main-default.branding {
+  width: fit-content;
+  height: 100%;
+  align-items: flex-start;
+  padding-left: 20px;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  font-weight: 600;
+}
+
+.main-default.options-div {
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  padding: 0 15%;
+}
+
+.main-default.option {
+  width: 25%;
+  height: 100%;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.main-default.option:hover {
+  transform: translateY(-10px);
+  text-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+}
+
+.main-default.user-icon-div {
+  flex-direction: row;
+  width: fit-content;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  transition: all 0.5s ease;
+}
+
+.main-default.user-icon-div:hover {
+  background-color: #003fbc;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+}
+
+.main-default.user-icon-div .avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  background: white;
+  color: black;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.main-default.sign-out {
+  margin-left: 12px;
+  padding: 4px 12px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Phones: the links take a second row, so Sign out stays on screen. */
+@media (max-width: 767px) {
+  .main-default.sidebar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    height: auto;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .main-default.branding {
+    height: auto;
+    padding-left: 0;
+  }
+
+  .main-default.options-div {
+    order: 1;
+    justify-content: space-around;
+    height: auto;
+    padding: 0;
+  }
+
+  .main-default.option {
+    width: auto;
+    padding: 8px 4px;
+  }
+
+  .main-default.user-icon-div {
+    padding: 0;
+  }
+}

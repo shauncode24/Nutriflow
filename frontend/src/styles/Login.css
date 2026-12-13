@@ -1,11 +1,11 @@
-.default-login {
+:where(.page-login) .default-login {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-.body-div {
+:where(.page-login) .body-div {
   min-height: 100vh;
   width: 100%;
   background: linear-gradient(
@@ -31,7 +31,7 @@
   }
 }
 
-.container {
+:where(.page-login) .container {
   height: fit-content;
   width: 500px;
   background: rgba(255, 255, 255, 0.15);
@@ -42,7 +42,7 @@
   border-radius: 15px;
 }
 
-.main-label {
+:where(.page-login) .main-label {
   width: 100%;
   height: 200px;
   background-color: #002b82;
@@ -54,16 +54,16 @@
   border-radius: 15px 15px 0px 0px;
 }
 
-.main-label span {
+:where(.page-login) .main-label span {
   font-size: 1.8rem;
   font-weight: 600;
 }
 
-.main-label p {
+:where(.page-login) .main-label p {
   font-weight: 300;
 }
 
-.login-icon {
+:where(.page-login) .login-icon {
   width: 60px;
   height: 60px;
   background: rgba(255, 255, 255, 0.15);
@@ -74,21 +74,21 @@
   padding: 15px 15px 15px 17px;
 }
 
-.login-icon svg {
+:where(.page-login) .login-icon svg {
   width: 100%;
   height: 100%;
   color: white;
   margin: 0;
 }
 
-.input-div {
+:where(.page-login) .input-div {
   height: 75px;
   width: 85%;
   margin-bottom: 10px;
   gap: 10px;
 }
 
-.input-label {
+:where(.page-login) .input-label {
   align-items: flex-start;
   width: 100%;
   font-size: 0.8rem;
@@ -99,12 +99,12 @@
   margin-bottom: 10px;
 }
 
-.input-field-div {
+:where(.page-login) .input-field-div {
   width: 100%;
   height: 70%;
 }
 
-.input-field {
+:where(.page-login) .input-field {
   height: 100%;
   width: 100%;
   border: none;
@@ -121,13 +121,13 @@
   transition: all 0.4s ease;
 }
 
-.input-field:focus {
+:where(.page-login) .input-field:focus {
   background-color: #b6cfff;
   border: 1px solid #b0b0d0;
   color: #000000;
 }
 
-.submit-button {
+:where(.page-login) .submit-button {
   width: 85%;
   height: 50px;
   border-radius: 10px;
@@ -144,21 +144,21 @@
   flex-direction: row;
 }
 
-.submit-button svg {
+:where(.page-login) .submit-button svg {
   margin-right: 13px;
 }
 
-.divider {
+:where(.page-login) .divider {
   color: #ffffff;
 }
 
-.sign-in-div {
+:where(.page-login) .sign-in-div {
   width: 85%;
   flex-direction: row;
   margin-bottom: 30px;
 }
 
-.sign-in-button {
+:where(.page-login) .sign-in-button {
   border-radius: 20px;
   border: none;
   background-color: transparent;
@@ -168,34 +168,38 @@
 }
 
 @media (max-width: 768px) {
-  .container {
+  :where(.page-login) .container {
     width: 90%;
     padding: 20px;
   }
 
-  .main-label {
+  :where(.page-login) .main-label {
     height: auto;
     text-align: center;
     padding: 20px 10px;
   }
 
-  .login-icon {
+  :where(.page-login) .login-icon {
     width: 50px;
     height: 50px;
     padding: 12px;
   }
 
-  .input-div {
+  :where(.page-login) .input-div {
     width: 90%;
   }
 
-  .submit-button {
+  :where(.page-login) .submit-button {
     width: 90%;
   }
 }
 
 @media (max-width: 480px) {
-  .main-label span {
+  :where(.page-login) .main-label span {
     font-size: 1.5rem;
   }
+}
+
+:where(.page-login) .sign-in-div {
+  color: white;
 }

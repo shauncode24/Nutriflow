@@ -1,0 +1,9 @@
+# Keep secrets, data and local installs out of the image.
+**/node_modules
+**/dist
+.env
+.env.*
+data
+.git
+test-results
+playwright-report

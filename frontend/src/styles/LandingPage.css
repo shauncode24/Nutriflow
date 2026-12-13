@@ -1,11 +1,11 @@
-.landing {
+:where(.page-landing) .landing {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
 
-.landing-body {
+:where(.page-landing) .landing-body {
   min-height: 100vh;
   width: 100%;
   align-items: flex-start;
@@ -39,13 +39,13 @@
   }
 }
 
-.top-left {
+:where(.page-landing) .top-left {
   height: 500px;
   width: 70vw;
   background-color: white;
 }
 
-.landing-header {
+:where(.page-landing) .landing-header {
   width: 100%;
   height: 70px;
   background: rgba(255, 255, 255, 0.08);
@@ -60,7 +60,7 @@
   font-weight: 500;
 }
 
-.header-button {
+:where(.page-landing) .header-button {
   height: auto;
   width: 100px;
   border: none;
@@ -76,13 +76,13 @@
   padding: 10px 0px;
 }
 
-.header-button:hover {
+:where(.page-landing) .header-button:hover {
   background-color: rgb(255, 255, 255, 0.9);
   box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.4);
   color: black;
 }
 
-.landing-herosection {
+:where(.page-landing) .landing-herosection {
   height: fit-content;
   width: 100%;
   flex-direction: row;
@@ -95,7 +95,7 @@
   outline: 1px solid red;
 } */
 
-.herosection-text {
+:where(.page-landing) .herosection-text {
   height: 100%;
   width: 50%;
   align-items: flex-start;
@@ -104,19 +104,19 @@
   color: white;
 }
 
-.herosection-text-1 {
+:where(.page-landing) .herosection-text-1 {
   font-size: 3.2rem;
   font-weight: 600;
 }
 
-.herosection-text-2 {
+:where(.page-landing) .herosection-text-2 {
   font-size: 1.3rem;
   line-height: 30px;
   margin-bottom: 10px;
   font-weight: 300;
 }
 
-.herosection-button {
+:where(.page-landing) .herosection-button {
   width: 50%;
   border: none;
   background: rgba(255, 255, 255, 0.15);
@@ -133,13 +133,13 @@
   flex-direction: row;
 }
 
-.herosection-button:hover {
+:where(.page-landing) .herosection-button:hover {
   background-color: rgb(255, 255, 255, 0.9);
   box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.4);
   color: black;
 }
 
-.herosection-image {
+:where(.page-landing) .herosection-image {
   height: 400px;
   width: 40%;
   background-color: #f7f7f7;
@@ -152,7 +152,7 @@
   padding: 15px;
 }
 
-.landing-features {
+:where(.page-landing) .landing-features {
   width: 100%;
   height: fit-content;
   justify-content: flex-start;
@@ -161,28 +161,28 @@
   color: white;
 }
 
-.features-header {
+:where(.page-landing) .features-header {
   width: 100%;
   height: fit-content;
   gap: 20px;
 }
 
-.features-header h2 {
+:where(.page-landing) .features-header h2 {
   margin: 0;
   font-size: 2.1rem;
 }
 
-.features-header p {
+:where(.page-landing) .features-header p {
   margin: 0;
 }
 
-.features-body {
+:where(.page-landing) .features-body {
   width: 100%;
   flex-direction: row;
   justify-content: space-evenly;
 }
 
-.feature {
+:where(.page-landing) .feature {
   height: 350px;
   width: 350px;
   background: rgba(255, 255, 255, 0.15);
@@ -196,18 +196,18 @@
   border-radius: 15px;
 }
 
-.feature h4 {
+:where(.page-landing) .feature h4 {
   margin: 0;
   font-size: 1.7rem;
   letter-spacing: 1px;
 }
 
-.feature p {
+:where(.page-landing) .feature p {
   font-weight: 300;
   letter-spacing: 1px;
 }
 
-.img-container {
+:where(.page-landing) .img-container {
   height: 60px;
   width: 60px;
   background-color: #f7f7f7;
@@ -215,13 +215,13 @@
   padding: 10px;
 }
 
-.herosection-image img {
+:where(.page-landing) .herosection-image img {
   border-radius: 10px;
   height: 100%;
   width: 100%;
 }
 
-.landing-footer {
+:where(.page-landing) .landing-footer {
   height: 200px;
   width: 100%;
   background: rgba(255, 255, 255, 0.15);
@@ -235,7 +235,7 @@
 
 /* ========== TABLETS (≤ 1024px) ========== */
 @media (max-width: 1024px) {
-  .landing-herosection {
+  :where(.page-landing) .landing-herosection {
     flex-direction: column;
     align-items: center;
     margin-top: 60px;
@@ -243,39 +243,39 @@
     gap: 40px;
   }
 
-  .herosection-text {
+  :where(.page-landing) .herosection-text {
     width: 80%;
     padding: 0 40px;
     align-items: center;
     text-align: center;
   }
 
-  .herosection-text-1 {
+  :where(.page-landing) .herosection-text-1 {
     font-size: 2.5rem;
   }
 
-  .herosection-text-2 {
+  :where(.page-landing) .herosection-text-2 {
     font-size: 1.1rem;
     line-height: 28px;
   }
 
-  .herosection-button {
+  :where(.page-landing) .herosection-button {
     width: auto;
     padding: 15px 25px;
   }
 
-  .herosection-image {
+  :where(.page-landing) .herosection-image {
     width: 80%;
     height: auto;
     margin-right: 0;
   }
 
-  .features-body {
+  :where(.page-landing) .features-body {
     flex-wrap: wrap;
     gap: 30px;
   }
 
-  .feature {
+  :where(.page-landing) .feature {
     width: 300px;
     min-height: 300px;
   }
@@ -283,62 +283,62 @@
 
 /* ========== PHONES (≤ 768px) ========== */
 @media (max-width: 768px) {
-  .landing-header {
+  :where(.page-landing) .landing-header {
     padding: 30px 20px;
     font-size: 1.2rem;
     gap: 20px;
   }
 
-  .header-button {
+  :where(.page-landing) .header-button {
     width: 80px;
     font-size: 0.8rem;
   }
 
-  .herosection-text {
+  :where(.page-landing) .herosection-text {
     width: 90%;
     padding: 0 20px;
     gap: 20px;
   }
 
-  .herosection-text-1 {
+  :where(.page-landing) .herosection-text-1 {
     font-size: 2rem;
   }
 
-  .herosection-text-2 {
+  :where(.page-landing) .herosection-text-2 {
     font-size: 1rem;
     line-height: 26px;
   }
 
-  .herosection-button {
+  :where(.page-landing) .herosection-button {
     font-size: 1rem;
     padding: 12px 20px;
   }
 
-  .herosection-image {
+  :where(.page-landing) .herosection-image {
     width: 90%;
     height: auto;
     order: -1;
   }
 
-  .herosection-image img {
+  :where(.page-landing) .herosection-image img {
     width: 100%;
     height: 100%;
   }
 
-  .features-header {
+  :where(.page-landing) .features-header {
     width: 90%;
     text-align: center;
   }
 
-  .features-header h2 {
+  :where(.page-landing) .features-header h2 {
     font-size: 1.8rem;
   }
 
-  .features-header p {
+  :where(.page-landing) .features-header p {
     font-size: 0.95rem;
   }
 
-  .feature {
+  :where(.page-landing) .feature {
     width: 90%;
     padding: 20px;
   }
@@ -346,43 +346,49 @@
 
 /* ========== SMALL PHONES (≤ 480px) ========== */
 @media (max-width: 480px) {
-  .landing-header {
+  :where(.page-landing) .landing-header {
     flex-direction: column;
     height: auto;
     text-align: center;
   }
 
-  .header-button {
+  :where(.page-landing) .header-button {
     width: 100%;
     height: 40px;
     font-size: 0.85rem;
   }
 
-  .herosection-text-1 {
+  :where(.page-landing) .herosection-text-1 {
     font-size: 1.5rem;
   }
 
-  .herosection-text-2 {
+  :where(.page-landing) .herosection-text-2 {
     font-size: 0.9rem;
   }
 
-  .herosection-button {
+  :where(.page-landing) .herosection-button {
     width: 100%;
     font-size: 0.95rem;
   }
 
-  .features-body {
+  :where(.page-landing) .features-body {
     flex-direction: column;
     align-items: center;
   }
 
-  .feature {
+  :where(.page-landing) .feature {
     width: 95%;
   }
 
-  .landing-footer {
+  :where(.page-landing) .landing-footer {
     font-size: 0.85rem;
     padding: 20px;
     text-align: center;
+  }
+}
+
+@media (max-width: 1024px) {
+  :where(.page-landing) .herosection-text-2 br {
+    display: none;
   }
 }

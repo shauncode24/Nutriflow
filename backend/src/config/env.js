@@ -15,7 +15,12 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+
 export const env = Object.freeze({
+  isProduction: process.env.NODE_ENV === "production",
+  // How many proxies sit in front of the app. Rate limits need the caller's own address.
+  trustProxy: Number(process.env.TRUST_PROXY) || 0,
   port: Number(process.env.PORT) || 5000,
   databaseUrl: process.env.DATABASE_URL,
   // Unpooled connection, used by the scripts in db/.
@@ -24,7 +29,9 @@ export const env = Object.freeze({
   jwtSecret: process.env.JWT_SECRET,
   appOrigin: process.env.APP_ORIGIN || "http://localhost:3000",
   geminiApiKey: process.env.GEMINI_API_KEY,
-  geminiModel: process.env.GEMINI_MODEL || "gemini-3.8-flash",
-  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash",
+  geminiModel,
+  // Defaults to whichever of the two Flash models is not the main one.
+  geminiFallbackModel:
+    process.env.GEMINI_FALLBACK_MODEL || (geminiModel === "gemini-3.5-flash" ? "gemini-3.8-flash" : "gemini-3.5-flash"),
   rapidApiKey: process.env.RAPIDAPI_KEY,
 });

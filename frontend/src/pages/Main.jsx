@@ -1,18 +1,72 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
-import herophoto from "../photos/photo-main3.jpg";
 import Card from "../components/ui/Cards";
 import Sidebar from "../components/ui/Sidebar";
 import { useUser } from "../hooks/useUser";
 import "../styles/Main.css";
 
+const morningGreetings = (username) => [
+  `Good morning, ${username}! A fresh day, a fresh chance.`,
+  `Rise and grind, ${username} — momentum starts now.`,
+  `Fuel your morning right, ${username}. Small steps, big wins.`,
+  `The sun's up — let's make today brighter, ${username}.`,
+];
+
+const afternoonGreetings = (username) => [
+  `Keep it moving, ${username} — the day's yours to own.`,
+  `Midday check: progress now = pride later, ${username}.`,
+  `Strong afternoons build stronger results, ${username}.`,
+  `Halfway through — finish stronger than you started, ${username}.`,
+];
+
+const eveningGreetings = (username) => [
+  `Evening hustle, ${username} — end the day with fire.`,
+  `Good evening! Choices now shape tomorrow, ${username}.`,
+  `Day's nearly done — make this part count, ${username}.`,
+  `Strong finishes beat strong starts — push through, ${username}.`,
+];
+
+const lateNightGreetings = (username) => [
+  `Burning the midnight oil, ${username}? That's discipline.`,
+  `Late nights, big gains — keep going, ${username}.`,
+  `Your midnight grind is tomorrow's edge, ${username}.`,
+  `Quiet nights, powerful results — stay on it, ${username}.`,
+];
+
+const motivationalHeadlines = [
+  "Turn today into your strongest day yet!",
+  "Every healthy choice is a win!",
+  "Build the habits that build you!",
+  "Progress, not perfection!",
+  "Make your health your priority!",
+  "Small steps, big transformations!",
+  "Fuel your body, fuel your dreams!",
+  "Consistency beats intensity — show up today!",
+  "Every rep, every step, every choice matters.",
+  "One step closer every day.",
+  "Progress is quiet, but it shows.",
+  "Balance your plate, balance your progress.",
+  "Every rep, every bite, moves you forward.",
+  "Fuel your body, build your strength.",
+];
+
+const goalMessages = [
+  "Stay consistent — small steps build big results.",
+  "Fuel your body with the right choices today.",
+  "Strong workouts start with smart nutrition.",
+  "Progress comes from discipline, not perfection.",
+  "Every rep and every meal gets you closer.",
+  "Build strength, inside and out.",
+  "Healthy habits create lasting change.",
+  "Push harder today, recover smarter tomorrow.",
+  "Your next milestone starts with this choice.",
+  "Train with purpose, eat with balance.",
+  "Wellness is a lifestyle, not a finish line.",
+  "One workout, one meal, one day at a time.",
+];
+
 function Main() {
   const { name: username } = useUser();
 
-  const [isPortrait, setIsPortrait] = useState(
-    window.matchMedia("(orientation: portrait)").matches
-  );
   const [isMobile, setIsMobile] = useState(
     window.matchMedia("(max-width: 767px)").matches
   );
@@ -22,87 +76,11 @@ function Main() {
   const [text3, setText3] = useState("");
 
   useEffect(() => {
-    const handler = (e) => setIsPortrait(e.matches);
-    const mq = window.matchMedia("(orientation: portrait)");
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    const query = window.matchMedia("(max-width: 767px)");
+    const handler = (e) => setIsMobile(e.matches);
+    query.addEventListener("change", handler);
+    return () => query.removeEventListener("change", handler);
   }, []);
-
-  useEffect(() => {
-    const handleOrientationChange = (e) => setIsPortrait(e.matches);
-    const handleMobileChange = (e) => setIsMobile(e.matches);
-
-    const orientationMQ = window.matchMedia("(orientation: portrait)");
-    const mobileMQ = window.matchMedia("(max-width: 767px)");
-
-    orientationMQ.addEventListener("change", handleOrientationChange);
-    mobileMQ.addEventListener("change", handleMobileChange);
-
-    return () => {
-      orientationMQ.removeEventListener("change", handleOrientationChange);
-      mobileMQ.removeEventListener("change", handleMobileChange);
-    };
-  }, []);
-
-  const morningGreetings = (username) => [
-    `Good morning, ${username}! A fresh day, a fresh chance.`,
-    `Rise and grind, ${username} — momentum starts now.`,
-    `Fuel your morning right, ${username}. Small steps, big wins.`,
-    `The sun's up — let's make today brighter, ${username}.`,
-  ];
-
-  const afternoonGreetings = (username) => [
-    `Keep it moving, ${username} — the day's yours to own.`,
-    `Midday check: progress now = pride later, ${username}.`,
-    `Strong afternoons build stronger results, ${username}.`,
-    `Halfway through — finish stronger than you started, ${username}.`,
-  ];
-
-  const eveningGreetings = (username) => [
-    `Evening hustle, ${username} — end the day with fire.`,
-    `Good evening! Choices now shape tomorrow, ${username}.`,
-    `Day's nearly done — make this part count, ${username}.`,
-    `Strong finishes beat strong starts — push through, ${username}.`,
-  ];
-
-  const lateNightGreetings = (username) => [
-    `Burning the midnight oil, ${username}? That's discipline.`,
-    `Late nights, big gains — keep going, ${username}.`,
-    `Your midnight grind is tomorrow's edge, ${username}.`,
-    `Quiet nights, powerful results — stay on it, ${username}.`,
-  ];
-
-  const motivationalHeadlines = [
-    "Turn today into your strongest day yet!",
-    "Every healthy choice is a win!",
-    "Build the habits that build you!",
-    "Progress, not perfection!",
-    "Make your health your priority!",
-    "Small steps, big transformations!",
-    "Fuel your body, fuel your dreams!",
-    "Consistency beats intensity — show up today!",
-    "Every rep, every step, every choice matters.",
-    "One step closer every day.",
-    "Progress is quiet, but it shows.",
-    "Balance your plate, balance your progress.",
-    "Every rep, every bite, moves you forward.",
-    "Fuel your body, build your strength.",
-  ];
-
-  const goalMessages = [
-    "Stay consistent — small steps build big results.",
-    "Fuel your body with the right choices today.",
-    "Strong workouts start with smart nutrition.",
-    "Progress comes from discipline, not perfection.",
-    "Every rep and every meal gets you closer.",
-    "Build strength, inside and out.",
-    "Healthy habits create lasting change.",
-    "Push harder today, recover smarter tomorrow.",
-    "Your next milestone starts with this choice.",
-    "Train with purpose, eat with balance.",
-    "Wellness is a lifestyle, not a finish line.",
-    "One workout, one meal, one day at a time.",
-  ];
 
   useEffect(() => {
     setText2(
@@ -148,7 +126,7 @@ function Main() {
     typeWriter(initialMessage);
 
     return () => clearTimeout(timeoutId);
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     if (!username) return;

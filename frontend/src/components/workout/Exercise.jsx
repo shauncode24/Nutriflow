@@ -18,7 +18,12 @@ export default function Exercise(props) {
         <div className="default exercise-heading">
           <div className="default exercise-title">{props.exercise}</div>
           <div className="default exercise-button-div">
-            <button type="button" onClick={props.onAdd} className="default exercise-button">
+            <button
+              type="button"
+              onClick={props.onAdd}
+              className="default exercise-button"
+              aria-label={`Add ${props.exercise}`}
+            >
               Add
             </button>
           </div>

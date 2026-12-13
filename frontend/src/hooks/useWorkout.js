@@ -38,7 +38,8 @@ export const useWorkout = () => {
   const [plan, setPlan] = useState(EMPTY_PLAN);
   // null: planner closed. { id: null }: new plan. { id }: editing a saved one.
   const [editing, setEditing] = useState(null);
-  const [workoutPlans, setWorkoutPlans] = useState([]);
+  // null until the first load finishes.
+  const [workoutPlans, setWorkoutPlans] = useState(null);
   const [fetched, setFetched] = useState({ exercises: [], loading: false, error: "" });
   const [selectedExerciseDay, setSelectedExerciseDay] = useState("");
   const [selectedExerciseMuscle, setSelectedExerciseMuscle] = useState("");

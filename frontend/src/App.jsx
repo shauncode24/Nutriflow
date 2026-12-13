@@ -1,30 +1,41 @@
 import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import RequireAuth from "./components/ui/RequireAuth";
-import Login from "./pages/Login";
-import DietPlan from "./pages/DietPlan";
-import Main from "./pages/Main";
-import Insights from "./pages/Insights";
-import Workout from "./pages/Workout";
-import WorkoutTracker from "./pages/WorkoutTracker";
-import LandingPage from "./pages/LandingPage";
-import NotFound from "./pages/NotFound";
+import { PageError, PageLoading } from "./components/ui/PageStates";
 import "./styles/common.css";
 
+// Each page is downloaded when first visited, inside the class its stylesheet is scoped to.
+const page = (name, load) => async () => {
+  const { default: Page } = await load();
+  return {
+    Component: () => (
+      <div className={`page page-${name}`}>
+        <Page />
+      </div>
+    ),
+  };
+};
+
 const router = createBrowserRouter([
-  { path: "/", element: <LandingPage /> },
-  { path: "/login", element: <Login /> },
   {
-    element: <RequireAuth />,
+    errorElement: <PageError />,
+    HydrateFallback: PageLoading,
     children: [
-      { path: "/main", element: <Main /> },
-      { path: "/dietplan", element: <DietPlan /> },
-      { path: "/insights/:planId", element: <Insights /> },
-      { path: "/workout", element: <Workout /> },
-      { path: "/track/:session_id", element: <WorkoutTracker /> },
+      { path: "/", lazy: page("landing", () => import("./pages/LandingPage")) },
+      { path: "/login", lazy: page("login", () => import("./pages/Login")) },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: "/main", lazy: page("main", () => import("./pages/Main")) },
+          { path: "/dietplan", lazy: page("diet", () => import("./pages/DietPlan")) },
+          { path: "/insights/:planId", lazy: page("insights", () => import("./pages/Insights")) },
+          { path: "/workout", lazy: page("workout", () => import("./pages/Workout")) },
+          { path: "/track/:session_id", lazy: page("tracker", () => import("./pages/WorkoutTracker")) },
+        ],
+      },
+      { path: "*", lazy: page("missing", () => import("./pages/NotFound")) },
     ],
   },
-  { path: "*", element: <NotFound /> },
 ]);
 
 function App() {

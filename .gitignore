@@ -17,3 +17,5 @@ tmp/
 # OS files
 .DS_Store
 Thumbs.db
+test-results/
+playwright-report/

@@ -16,13 +16,16 @@
     "start": "npm run start -w backend",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "npm run test -w backend",
+    "test": "npm run test -w backend && npm run test -w frontend",
     "db:migrate": "node db/scripts/migrate.js",
     "db:copy-local": "node db/scripts/copy-local-data.js",
-    "db:import-foods": "node db/scripts/import-foods.js"
+    "db:import-foods": "node db/scripts/import-foods.js",
+    "db:check-backup": "node db/scripts/check-backup.js",
+    "test:e2e": "npm run build && playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.66.0",
     "concurrently": "^9.0.0",
     "eslint": "^9.0.0",
     "eslint-plugin-react": "^7.37.0",

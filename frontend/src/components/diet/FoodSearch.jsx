@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { searchFoods } from "../../api/foodApi";
 
 // A search box with suggestions. Enter picks the highlighted one, or else submits the form.
@@ -6,6 +6,7 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
   const [results, setResults] = useState([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const listId = useId();
 
   useEffect(() => {
     setActive(-1);
@@ -50,6 +51,11 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
         className="search-foods"
         placeholder="Search for foods...."
         aria-label="Food"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open && results.length > 0}
+        aria-controls={listId}
+        aria-activedescendant={open && results[active] ? `${listId}-${active}` : undefined}
         autoComplete="off"
         maxLength={80}
         value={value}
@@ -61,10 +67,11 @@ export default function FoodSearch({ value, picked, onType, onPick }) {
         onBlur={() => setOpen(false)}
       />
       {open && results.length > 0 && (
-        <ul className="suggestions" role="listbox">
+        <ul className="suggestions" role="listbox" id={listId}>
           {results.map((food, i) => (
             <li
               key={food.id}
+              id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
               // Keeps the input focused, so the list is still there for the click.

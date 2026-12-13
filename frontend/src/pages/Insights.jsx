@@ -77,6 +77,9 @@ function Insights() {
           <div className="plan-status">
             <div
               className="colordiv"
+              role="img"
+              aria-label={`Diet rating: ${insightsObject.dietRating}`}
+              title={`Diet rating: ${insightsObject.dietRating}`}
               style={{ backgroundColor: getColor(insightsObject.dietRating) }}
             ></div>
           </div>
@@ -307,6 +310,9 @@ function Insights() {
                   <div className="nutrient-title-in">{label}</div>
                   <div
                     className="nutrient-status"
+                    role="img"
+                    aria-label={`${label}: ${insightsObject[key]}`}
+                    title={insightsObject[key]}
                     style={{ backgroundColor: getColor(insightsObject[key]) }}
                   ></div>
                 </div>

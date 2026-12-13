@@ -4,18 +4,22 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
-  { ignores: ["**/node_modules/**", "**/dist/**", "data/**"] },
+  { ignores: ["**/node_modules/**", "**/dist/**", "data/**", "playwright-report/**", "test-results/**"] },
   js.configs.recommended,
   {
-    // Existing code has many unused variables. Phase 4 clears them.
-    rules: { "no-unused-vars": "warn" },
+    rules: { "no-unused-vars": ["error", { ignoreRestSiblings: true }] },
   },
   {
-    files: ["backend/**/*.js", "db/**/*.js", "*.js", "frontend/vite.config.js"],
+    files: ["backend/**/*.js", "db/**/*.js", "e2e/**/*.js", "*.js", "frontend/*.config.js"],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ["frontend/src/**/*.{js,jsx}"],
+    // Functions passed to the page run in the browser.
+    files: ["e2e/**/*.spec.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ["frontend/{src,test}/**/*.{js,jsx}"],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -25,7 +29,7 @@ export default [
       "react/jsx-uses-vars": "error",
       "react/jsx-uses-react": "error",
       "react-hooks/rules-of-hooks": "error",
-      "react-hooks/exhaustive-deps": "warn",
+      "react-hooks/exhaustive-deps": "error",
     },
   },
 ];

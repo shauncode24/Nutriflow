@@ -83,6 +83,7 @@ function DietPlan() {
           </div>
 
           <div className="plan-default plan-main-section-body">
+            {!plans && !error && <div className="page-message">Loading your plans…</div>}
             {plans?.map((plan) => (
               <Plans
                 key={plan.id}

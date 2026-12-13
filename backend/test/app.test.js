@@ -1,5 +1,5 @@
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 
 // Placeholder values so the app can load without a real .env. Nothing here reaches a database.
 process.env.DATABASE_URL ||= "postgres://user:pass@localhost:5432/test";

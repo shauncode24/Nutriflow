@@ -46,7 +46,9 @@ export default function LandingPage() {
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 1 }}
           >
-            <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Zml0bmVzcyUyMGZvb2R8ZW58MHx8MHx8fDA%3D" />
+            <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?fm=jpg&q=60&w=1000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8Zml0bmVzcyUyMGZvb2R8ZW58MHx8MHx8fDA%3D"
+              alt="A bowl of salad surrounded by fresh ingredients"
+            />
           </motion.div>
         </div>
 

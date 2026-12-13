@@ -1,47 +1,40 @@
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-}
-
-.insights-body,
-.meal-level-analysis p,
-.header-div,
-.title,
-.subtitle,
-.plan-details,
-.plan-name,
-.plan-status,
-.main-ai-insight,
-.main-ai-insights-title,
-.main-ai-insights-body,
-.insight,
-.graphs-div,
-.graph-1,
-.meal-level-analysis,
-.daily-analysis-div,
-.daily-analysis-header,
-.daily-analysis-title,
-.daily-analysis-body,
-.row,
-.left-row,
-.right-row,
-.daily-analysis-footer-div,
-.daily-analysis-footer,
-.recommendations-div,
-.recommendations-title,
-.recommendations-body,
-.graph-body,
-.graph-1 p,
-.nutrients-div,
-.nutrient-title,
-.nutrient-body,
-.nutrients-insight,
-.nutrients-left,
-.nutrient,
-.nutrient-title-in,
-.nutrient-status {
+:where(.page-insights) .insights-body,
+:where(.page-insights) .meal-level-analysis p,
+:where(.page-insights) .header-div,
+:where(.page-insights) .title,
+:where(.page-insights) .subtitle,
+:where(.page-insights) .plan-details,
+:where(.page-insights) .plan-name,
+:where(.page-insights) .plan-status,
+:where(.page-insights) .main-ai-insight,
+:where(.page-insights) .main-ai-insights-title,
+:where(.page-insights) .main-ai-insights-body,
+:where(.page-insights) .insight,
+:where(.page-insights) .graphs-div,
+:where(.page-insights) .graph-1,
+:where(.page-insights) .meal-level-analysis,
+:where(.page-insights) .daily-analysis-div,
+:where(.page-insights) .daily-analysis-header,
+:where(.page-insights) .daily-analysis-title,
+:where(.page-insights) .daily-analysis-body,
+:where(.page-insights) .row,
+:where(.page-insights) .left-row,
+:where(.page-insights) .right-row,
+:where(.page-insights) .daily-analysis-footer-div,
+:where(.page-insights) .daily-analysis-footer,
+:where(.page-insights) .recommendations-div,
+:where(.page-insights) .recommendations-title,
+:where(.page-insights) .recommendations-body,
+:where(.page-insights) .graph-body,
+:where(.page-insights) .graph-1 p,
+:where(.page-insights) .nutrients-div,
+:where(.page-insights) .nutrient-title,
+:where(.page-insights) .nutrient-body,
+:where(.page-insights) .nutrients-insight,
+:where(.page-insights) .nutrients-left,
+:where(.page-insights) .nutrient,
+:where(.page-insights) .nutrient-title-in,
+:where(.page-insights) .nutrient-status {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -49,7 +42,7 @@ body {
   font-family: "Outfit", sans-serif;
 }
 
-.insights-body {
+:where(.page-insights) .insights-body {
   height: 100%;
   width: 100%;
   display: flex;
@@ -60,28 +53,28 @@ body {
   padding: 20px 0px;
 }
 
-.header-div {
+:where(.page-insights) .header-div {
   height: 130px;
   width: 100%;
   gap: 10px;
   width: 90%;
 }
 
-.title {
+:where(.page-insights) .title {
   height: 40%;
   width: 100%;
   font-size: 2.5rem;
   font-weight: 700;
 }
 
-.subtitle {
+:where(.page-insights) .subtitle {
   height: 20%;
   width: 100%;
   font-weight: 300;
   font-size: 1.1rem;
 }
 
-.plan-details {
+:where(.page-insights) .plan-details {
   height: 100px;
   width: 90%;
   background-color: black;
@@ -89,7 +82,7 @@ body {
   flex-direction: row;
 }
 
-.plan-name {
+:where(.page-insights) .plan-name {
   height: 100%;
   width: 80%;
   color: white;
@@ -99,21 +92,21 @@ body {
   border: none;
 }
 
-.plan-status {
+:where(.page-insights) .plan-status {
   height: 100%;
   width: 20%;
   align-items: flex-end;
   padding-right: 20px;
 }
 
-.colordiv {
+:where(.page-insights) .colordiv {
   width: 20px;
   height: 20px;
   /* background-color: chocolate; */
   border-radius: 50%;
 }
 
-.main-ai-insight {
+:where(.page-insights) .main-ai-insight {
   height: fit-content;
   width: 100%;
   background-color: rgb(0, 0, 0);
@@ -123,7 +116,7 @@ body {
   padding: 30px 25px;
 }
 
-.main-ai-insights-title {
+:where(.page-insights) .main-ai-insights-title {
   margin-bottom: 15px;
   width: 100%;
   /* background-color: lightcoral; */
@@ -134,7 +127,7 @@ body {
   color: white;
 }
 
-.main-ai-insights-body {
+:where(.page-insights) .main-ai-insights-body {
   height: 80%;
   width: 100%;
   /* background-color: lightcoral; */
@@ -144,7 +137,7 @@ body {
   align-items: stretch;
 }
 
-.insight {
+:where(.page-insights) .insight {
   width: 34%;
 
   background-color: rgb(255, 255, 255);
@@ -154,7 +147,7 @@ body {
   border-top: 4px solid rgb(81, 181, 221);
 }
 
-.graphs-div {
+:where(.page-insights) .graphs-div {
   height: 520px;
   width: 100%;
   /* background-color: aliceblue; */
@@ -163,7 +156,7 @@ body {
   width: 90%;
 }
 
-.graph-1 {
+:where(.page-insights) .graph-1 {
   height: 100%;
   width: 33%;
   background-color: rgb(0, 0, 0);
@@ -172,12 +165,12 @@ body {
   padding: 25px;
 }
 
-.graph-body {
+:where(.page-insights) .graph-body {
   height: 80%;
   width: 100%;
 }
 
-.graph-1 p {
+:where(.page-insights) .graph-1 p {
   height: 20%;
   color: white;
   font-size: clamp(1rem, 1.2vw + 0.3rem, 1.4rem);
@@ -188,7 +181,7 @@ body {
   justify-items: flex-end;
 }
 
-.meal-level-analysis {
+:where(.page-insights) .meal-level-analysis {
   height: fit-content;
   width: 90%;
   background-color: rgb(0, 0, 0);
@@ -197,7 +190,7 @@ body {
   border-radius: 15px;
 }
 
-.meal-level-analysis p {
+:where(.page-insights) .meal-level-analysis p {
   color: white;
   align-items: flex-start;
   width: 95%;
@@ -205,7 +198,7 @@ body {
   font-weight: 500;
 }
 
-.daily-analysis-div {
+:where(.page-insights) .daily-analysis-div {
   height: fit-content;
   width: 95%;
   background-color: rgb(255, 255, 255);
@@ -215,7 +208,7 @@ body {
   border-radius: 12px;
 }
 
-.daily-analysis-header {
+:where(.page-insights) .daily-analysis-header {
   height: 40px;
   width: 100%;
   /* background-color: rgb(56, 107, 152); */
@@ -223,7 +216,7 @@ body {
   justify-content: flex-start;
 }
 
-.daily-analysis-title {
+:where(.page-insights) .daily-analysis-title {
   height: 100%;
   width: fit-content;
   padding: 0px 20px;
@@ -234,13 +227,13 @@ body {
   margin-right: 15px;
 }
 
-.daily-analysis-body {
+:where(.page-insights) .daily-analysis-body {
   height: fit-content;
   width: 100%;
   padding: 0px 10px;
 }
 
-.row {
+:where(.page-insights) .row {
   height: fit-content;
   padding: 5px 0px;
   width: 100%;
@@ -248,30 +241,30 @@ body {
   border-bottom: 1px solid rgb(220, 220, 220);
 }
 
-.left-row,
-.right-row {
+:where(.page-insights) .left-row,
+:where(.page-insights) .right-row {
   height: 100%;
   width: 50%;
 }
 
-.left-row {
+:where(.page-insights) .left-row {
   text-transform: capitalize;
   flex-direction: row;
   justify-content: flex-start;
   font-size: clamp(0.9rem, 0.9rem + 0.3vw, 1rem);
 }
 
-.left-row div {
+:where(.page-insights) .left-row div {
   text-transform: none;
 }
 
-.right-row {
+:where(.page-insights) .right-row {
   align-items: flex-end;
   color: #838383;
   font-size: clamp(0.8rem, 0.1rem + 0.3vw, 1rem);
 }
 
-.daily-analysis-footer-div {
+:where(.page-insights) .daily-analysis-footer-div {
   height: fit-content;
   width: 100%;
   background-color: bisque;
@@ -282,7 +275,7 @@ body {
   border-left: 4px solid rgb(81, 221, 123);
 }
 
-.recommendations-div {
+:where(.page-insights) .recommendations-div {
   height: fit-content;
   width: 100%;
   background-color: rgb(0, 0, 0);
@@ -292,7 +285,7 @@ body {
   padding: 30px 25px;
 }
 
-.recommendations-title {
+:where(.page-insights) .recommendations-title {
   height: 10%;
   width: 100%;
   width: 100%;
@@ -303,7 +296,7 @@ body {
   margin-bottom: 5px;
 }
 
-.recommendations-body {
+:where(.page-insights) .recommendations-body {
   height: 15%;
   width: 100%;
   background-color: rgb(255, 255, 255);
@@ -313,7 +306,7 @@ body {
   align-items: flex-start;
 }
 
-.nutrients-div {
+:where(.page-insights) .nutrients-div {
   height: fit-content;
   width: 90%;
   background-color: black;
@@ -321,7 +314,7 @@ body {
   padding: 20px;
   gap: 20px;
 }
-.nutrient-title {
+:where(.page-insights) .nutrient-title {
   height: 25%;
   width: 100%;
   font-size: 1.4rem;
@@ -330,26 +323,26 @@ body {
   color: white;
   font-weight: 500;
 }
-.nutrient-body {
+:where(.page-insights) .nutrient-body {
   height: 75%;
   width: 100%;
   flex-direction: row;
   gap: 10px;
   align-items: stretch;
 }
-.nutrients-insight {
+:where(.page-insights) .nutrients-insight {
   width: 70%;
   background-color: white;
   border-radius: 10px;
   padding: 25px 10px;
   border-left: 4px solid rgb(81, 181, 221);
 }
-.nutrients-left {
+:where(.page-insights) .nutrients-left {
   width: 30%;
   background-color: white;
   border-radius: 10px;
 }
-.nutrient {
+:where(.page-insights) .nutrient {
   height: 25%;
   width: 100%;
   flex-direction: row;
@@ -357,13 +350,13 @@ body {
   border-bottom: 1px solid #c6c6c6;
   padding: 5px 15px;
 }
-.nutrient-title-in {
+:where(.page-insights) .nutrient-title-in {
   height: 100%;
   width: 80%;
   align-items: flex-start;
   font-size: 0.9rem;
 }
-.nutrient-status {
+:where(.page-insights) .nutrient-status {
   height: 15px;
   width: 15px;
   background-color: bisque;
@@ -372,59 +365,59 @@ body {
 
 /* Phones and Small Devices */
 @media (max-width: 1400px) {
-  .graphs-div {
+  :where(.page-insights) .graphs-div {
     height: fit-content;
     flex-direction: column;
   }
-  .graph-1 {
+  :where(.page-insights) .graph-1 {
     width: 100%;
   }
-  .main-ai-insights-body {
+  :where(.page-insights) .main-ai-insights-body {
     flex-direction: column;
   }
-  .insight {
+  :where(.page-insights) .insight {
     width: 100%;
   }
 }
 
 @media (max-width: 992px) {
-  .main-ai-insights-title {
+  :where(.page-insights) .main-ai-insights-title {
     align-items: center;
   }
-  .graph-1 {
+  :where(.page-insights) .graph-1 {
     gap: 30px;
   }
-  .meal-level-analysis p {
+  :where(.page-insights) .meal-level-analysis p {
     align-items: center;
   }
-  .recommendations-title {
+  :where(.page-insights) .recommendations-title {
     align-items: center;
   }
-  .daily-analysis-body {
+  :where(.page-insights) .daily-analysis-body {
     padding: 0;
   }
-  .row {
+  :where(.page-insights) .row {
     flex-direction: column;
     gap: 5px;
   }
-  .left-row,
-  .right-row {
+  :where(.page-insights) .left-row,
+  :where(.page-insights) .right-row {
     width: 100%;
   }
-  .right-row {
+  :where(.page-insights) .right-row {
     align-items: flex-start;
   }
-  .nutrient-body {
+  :where(.page-insights) .nutrient-body {
     flex-direction: column;
   }
-  .nutrients-insight {
+  :where(.page-insights) .nutrients-insight {
     width: 100%;
     padding: 10px 15px;
   }
-  .nutrients-left {
+  :where(.page-insights) .nutrients-left {
     width: 100%;
   }
-  .nutrient-title {
+  :where(.page-insights) .nutrient-title {
     align-items: center;
   }
 }

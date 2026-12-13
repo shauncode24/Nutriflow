@@ -26,7 +26,6 @@ export default function SetReps({ setNumber, targetReps, value, onChange }) {
       </div>
       <div className="default-tracker tick-div">
         <p>Target Reps: {targetReps}</p>
-        <div className="default-tracker tick"></div>
       </div>
     </div>
   );

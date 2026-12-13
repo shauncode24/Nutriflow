@@ -61,7 +61,11 @@ function Workout() {
 
         {!editing && (
           <div className="default display-workouts-body">
-            {workoutPlans.map((session) => (
+            {!workoutPlans && !error && <p className="page-message">Loading your workouts…</p>}
+            {workoutPlans?.length === 0 && (
+              <p className="page-message">No workout plans yet. Choose "Add A New Plan" to create one.</p>
+            )}
+            {workoutPlans?.map((session) => (
               <DisplayWorkouts
                 session={session}
                 key={session.session_id}

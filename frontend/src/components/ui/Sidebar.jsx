@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { logoutUser } from "../../api/authApi";
 import { useUser } from "../../hooks/useUser";
 import { useState } from "react";
-import "../../styles/Main.css";
+import "../../styles/Sidebar.css";
 
 const LINKS = [
   ["/main", "Home"],
@@ -37,10 +37,9 @@ function Sidebar() {
       </div>
 
       <div className="main-default user-icon-div">
-        <img
-          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=ffffff&color=000000&rounded=true&size=35&font-size=0.35`}
-          alt=""
-        />{" "}
+        <span className="avatar" aria-hidden="true">
+          {name.slice(0, 2)}
+        </span>
         {name}
         <button type="button" className="main-default sign-out" onClick={signOut}>
           Sign out

@@ -1,3 +1,55 @@
+/* The only rules that reach every page. Page stylesheets are scoped to their .page-* class. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  font-family: "Outfit", sans-serif;
+  /* clip, not hidden: hidden would stop the navigation from sticking. */
+  overflow-x: clip;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Keyboard users need to see where they are, including on controls that remove their outline. */
+:focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px;
+}
+
+/* Lets descendant selectors match without adding a box to the layout. */
+.page {
+  display: contents;
+}
+
+button.icons,
+button.delete-icon,
+button.muscle-remove {
+  border: none;
+  font-family: inherit;
+}
+
+button.muscle-remove {
+  display: flex;
+  padding: 2px;
+  background: none;
+  color: red;
+  cursor: pointer;
+}
+
+button.delete-icon {
+  background: none;
+}
+
 .page-message {
   padding: 40px 20px;
   text-align: center;
@@ -42,17 +94,6 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 6px;
-}
-
-@media (max-width: 767px) {
-  .main-default.options-div {
-    display: flex;
-    height: auto;
-    padding: 0;
-    gap: 12px;
-    width: auto;
-    color: black;
-  }
 }
 
 /* Diet plan editor */
@@ -153,18 +194,4 @@
   align-items: center;
   gap: 20px;
   width: 100%;
-}
-
-/* The navigation takes its own space at the top, so it never covers a page. */
-.main-default.sidebar {
-  position: sticky;
-  top: 0;
-  flex-shrink: 0;
-  align-self: stretch;
-  background: #1e40af;
-  color: white;
-}
-
-.main-default.sidebar .branding {
-  color: white;
 }

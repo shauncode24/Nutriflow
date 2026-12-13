@@ -5,7 +5,7 @@ function Card(props) {
     <>
       <div className="main-default internal-main">
         <div className="main-default card-image-div">
-          <img src={props.image} alt="image" className={props.height} />
+          <img src={props.image} alt="" className={props.height} />
         </div>
         <div className="main-default card-title">{props.title}</div>
         <div className="main-default card-description">{props.description}</div>
