@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { errorMessage } from "../api/client";
 import "../styles/Login.css";
 import Input from "../components/ui/Input";
+import ThemeSwitch from "../components/ui/ThemeSwitch";
 import { motion } from "framer-motion";
 import { loginUser, registerUser } from "../api/authApi";
 
@@ -48,6 +49,9 @@ function Login() {
 
   return (
     <div className="default-login body-div">
+      <div className="theme-corner">
+        <ThemeSwitch />
+      </div>
       <motion.div
         className="default-login container"
         initial={{ y: -50, opacity: 0 }}
@@ -74,7 +78,7 @@ function Login() {
         </div>
 
         {expired && !message.error && !message.success && (
-          <div className="info-text" style={{ color: "white" }}>
+          <div className="info-text" style={{ color: "var(--color-text-on-brand)" }}>
             Please sign in to continue.
           </div>
         )}

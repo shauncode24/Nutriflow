@@ -8,34 +8,14 @@
 :where(.page-login) .body-div {
   min-height: 100vh;
   width: 100%;
-  background: linear-gradient(
-    135deg,
-    #0a2540 0%,
-    /* deep navy blue */ #112266 30%,
-    /* darker ocean blue */ #1732ac 60%,
-    /* rich medium blue */ #1f58d3 100% /* bright but not neon */
-  );
-  background-size: 400% 400%;
-  animation: gradientMove 10s ease infinite;
-}
-
-@keyframes gradientMove {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  background: var(--gradient-brand);
 }
 
 :where(.page-login) .container {
   height: fit-content;
   width: 500px;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: var(--color-glass);
+  box-shadow: 0 8px 32px var(--color-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   gap: 20px;
@@ -45,11 +25,11 @@
 :where(.page-login) .main-label {
   width: 100%;
   height: 200px;
-  background-color: #002b82;
+  background-color: var(--color-brand);
   font-size: 1rem;
-  font-family: "Fredoka", sans-serif;
+  font-family: var(--font-body);
   margin-bottom: 10px;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
   gap: 15px;
   border-radius: 15px 15px 0px 0px;
 }
@@ -66,8 +46,8 @@
 :where(.page-login) .login-icon {
   width: 60px;
   height: 60px;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: var(--color-glass);
+  box-shadow: 0 8px 32px var(--color-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 50%;
@@ -77,7 +57,7 @@
 :where(.page-login) .login-icon svg {
   width: 100%;
   height: 100%;
-  color: white;
+  color: var(--color-text-on-brand);
   margin: 0;
 }
 
@@ -92,9 +72,9 @@
   align-items: flex-start;
   width: 100%;
   font-size: 0.8rem;
-  font-family: "Fredoka", sans-serif;
+  font-family: var(--font-body);
   font-weight: 500;
-  color: white;
+  color: var(--color-text-on-brand);
   letter-spacing: 1px;
   margin-bottom: 10px;
 }
@@ -109,22 +89,22 @@
   width: 100%;
   border: none;
   outline: none;
-  background-color: #ffffff;
-  color: #333;
+  background-color: var(--color-surface);
+  color: var(--color-text);
   border-radius: 10px;
   padding-left: 16px;
   font-size: 0.9rem;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-weight: 300;
-  border: 1px solid #8f9ab2;
+  border: 1px solid var(--color-border-strong);
   letter-spacing: 1px;
   transition: all 0.4s ease;
 }
 
 :where(.page-login) .input-field:focus {
-  background-color: #b6cfff;
-  border: 1px solid #b0b0d0;
-  color: #000000;
+  background-color: var(--color-selected);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
 }
 
 :where(.page-login) .submit-button {
@@ -133,14 +113,14 @@
   border-radius: 10px;
   border: none;
   font-size: 1rem;
-  font-family: "Fredoka", sans-serif;
+  font-family: var(--font-body);
   font-style: normal;
   letter-spacing: 1px;
-  background-color: #002b82;
+  background-color: var(--color-brand);
   cursor: pointer;
   transition: all 1s ease;
-  border: 1px solid #8f9ab2;
-  color: white;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-on-brand);
   flex-direction: row;
 }
 
@@ -149,7 +129,7 @@
 }
 
 :where(.page-login) .divider {
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 
 :where(.page-login) .sign-in-div {
@@ -162,8 +142,8 @@
   border-radius: 20px;
   border: none;
   background-color: transparent;
-  color: #ffffff;
-  font-family: "Fredoka", sans-serif;
+  color: var(--color-text-on-brand);
+  font-family: var(--font-body);
   cursor: pointer;
 }
 
@@ -201,5 +181,11 @@
 }
 
 :where(.page-login) .sign-in-div {
-  color: white;
+  color: var(--color-text-on-brand);
+}
+
+:where(.page-login) .theme-corner {
+  position: absolute;
+  top: 16px;
+  right: 16px;
 }

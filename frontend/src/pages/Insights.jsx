@@ -19,7 +19,8 @@ import { errorMessage } from "../api/client";
 import Sidebar from "../components/ui/Sidebar";
 import { buildChartData, getColor } from "../hooks/useInsights";
 
-const COLORS = ["#8884d8", "#82ca9d", "#ffc658"];
+// Protein, carbs, fats: the order of the pie data.
+const COLORS = ["var(--color-protein)", "var(--color-carbs)", "var(--color-fat)"];
 
 function Insights() {
   const { planId } = useParams();
@@ -173,11 +174,11 @@ function Insights() {
                     <div
                       key={entry.name}
                       style={{
-                        backgroundColor: "#f9f9f9",
+                        backgroundColor: "var(--color-surface-muted)",
                         padding: "10px 12px",
                         borderRadius: "10px",
                         textAlign: "center",
-                        boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                        boxShadow: "0 2px 4px var(--color-shadow)",
                         minWidth: "80px",
                         flex: "1 1 90px",
                         maxWidth: "150px",
@@ -195,7 +196,7 @@ function Insights() {
                       <div
                         style={{
                           fontSize: "clamp(0.75rem, 1vw, 0.9rem)",
-                          color: "#555",
+                          color: "var(--color-text-secondary)",
                         }}
                       >
                         {entry.name} ({percentage}%)
@@ -219,7 +220,7 @@ function Insights() {
                   <XAxis dataKey="meal_type" />
                   <YAxis />
                   <RechartsTooltip />
-                  <Bar dataKey="calories" fill="#8884d8" />
+                  <Bar dataKey="calories" fill="var(--color-calories)" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -237,16 +238,16 @@ function Insights() {
                   <XAxis dataKey="meal_type" />
                   <YAxis />
                   <RechartsTooltip />
-                  <Bar dataKey="proteins" stackId="a" fill="#82ca9d" />
-                  <Bar dataKey="carbs" stackId="a" fill="#ffc658" />
-                  <Bar dataKey="fats" stackId="a" fill="#ff8042" />
+                  <Bar dataKey="proteins" stackId="a" fill="var(--color-protein)" />
+                  <Bar dataKey="carbs" stackId="a" fill="var(--color-carbs)" />
+                  <Bar dataKey="fats" stackId="a" fill="var(--color-fat)" />
                 </BarChart>
               </ResponsiveContainer>
               <div style={{ display: "flex", justifyContent: "center", marginBottom: 10 }}>
                 {[
-                  { label: "Proteins", color: "#82ca9d" },
-                  { label: "Carbs", color: "#ffc658" },
-                  { label: "Fats", color: "#ff8042" },
+                  { label: "Proteins", color: "var(--color-protein)" },
+                  { label: "Carbs", color: "var(--color-carbs)" },
+                  { label: "Fats", color: "var(--color-fat)" },
                 ].map(({ label, color }) => (
                   <div key={label} style={{ display: "flex", alignItems: "center", marginRight: 15 }}>
                     <div style={{ width: 12, height: 12, backgroundColor: color, marginRight: 6 }}></div>

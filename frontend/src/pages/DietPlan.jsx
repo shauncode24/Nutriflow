@@ -108,7 +108,7 @@ function DietPlan() {
               />
             ))}
             {plans?.length === 0 && (
-              <div style={{ padding: 20, width: "100%", fontFamily: "Outfit", color: "white" }}>
+              <div style={{ padding: 20, width: "100%", fontFamily: "Outfit", color: "var(--color-text-on-brand)" }}>
                 No meal plans found. Click "Add a New Plan" to get started!
               </div>
             )}

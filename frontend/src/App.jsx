@@ -2,6 +2,8 @@ import React from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import RequireAuth from "./components/ui/RequireAuth";
 import { PageError, PageLoading } from "./components/ui/PageStates";
+import "./styles/theme.css";
+import "./styles/base.css";
 import "./styles/common.css";
 
 // Each page is downloaded when first visited, inside the class its stylesheet is scoped to.

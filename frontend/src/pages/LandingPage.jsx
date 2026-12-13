@@ -1,5 +1,6 @@
 import "../styles/LandingPage.css";
 import Features from "../components/ui/Features";
+import ThemeSwitch from "../components/ui/ThemeSwitch";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -16,9 +17,12 @@ export default function LandingPage() {
           transition={{ duration: 1 }}
         >
           NutriFlow
-          <Link to="/login" className="landing header-button">
-            Sign Up
-          </Link>
+          <div className="landing header-actions">
+            <ThemeSwitch />
+            <Link to="/login" className="landing header-button">
+              Sign Up
+            </Link>
+          </div>
         </motion.div>
 
         <div className="landing landing-herosection">

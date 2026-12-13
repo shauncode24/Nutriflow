@@ -17,10 +17,10 @@
   width: 100%;
   height: 80px;
   padding: 0 25px;
-  background: #1e40af;
-  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.05);
-  color: white;
-  font-family: "Outfit", sans-serif;
+  background: var(--color-nav);
+  box-shadow: 0 4px 40px var(--color-shadow);
+  color: var(--color-text-on-brand);
+  font-family: var(--font-body);
   font-size: clamp(0.9rem, 2vw, 1.1rem);
   letter-spacing: 1px;
 }
@@ -52,7 +52,7 @@
 
 .main-default.option:hover {
   transform: translateY(-10px);
-  text-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 3px 5px var(--color-shadow);
 }
 
 .main-default.user-icon-div {
@@ -66,8 +66,8 @@
 }
 
 .main-default.user-icon-div:hover {
-  background-color: #003fbc;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+  background-color: var(--color-glass);
+  box-shadow: 0 0 8px var(--color-shadow);
 }
 
 .main-default.user-icon-div .avatar {
@@ -77,10 +77,14 @@
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background: white;
-  color: black;
+  background: var(--color-text-on-brand);
+  color: var(--color-brand);
   font-size: 0.75rem;
   text-transform: uppercase;
+}
+
+.main-default.sidebar :focus-visible {
+  outline-color: var(--color-text-on-brand) !important;
 }
 
 .main-default.sign-out {
@@ -122,7 +126,13 @@
     padding: 8px 4px;
   }
 
+  /* The name, theme and Sign out drop to a new line rather than run off a narrow screen. */
   .main-default.user-icon-div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
     padding: 0;
+    overflow-wrap: anywhere;
   }
 }

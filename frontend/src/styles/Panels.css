@@ -3,8 +3,8 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: linear-gradient(135deg, #2563eb 0%, #4b9afb 70%, #6db1ff 100%);
-  font-family: "Outfit", sans-serif;
+  background: var(--gradient-brand);
+  font-family: var(--font-body);
 }
 
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panels {
@@ -18,7 +18,7 @@
 
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panels h1 {
   margin: 0;
-  color: white;
+  color: var(--color-text-on-brand);
   text-align: center;
 }
 
@@ -29,8 +29,8 @@
   min-width: 0;
   padding: 16px;
   border-radius: 16px;
-  background: white;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  background: var(--color-surface);
+  box-shadow: 0 8px 32px var(--color-shadow);
 }
 
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .panel-form {
@@ -42,7 +42,7 @@
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) h2,
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) h3 {
   margin: 0;
-  color: #1e3a8a;
+  color: var(--color-text);
   font-size: 1.2rem;
   font-weight: 600;
 }
@@ -56,9 +56,9 @@
   min-width: 0;
   max-width: 100%;
   padding: 8px 10px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  background: white;
+  background: var(--color-surface);
   font: inherit;
 }
 
@@ -70,8 +70,8 @@
   padding: 8px 16px;
   border: none;
   border-radius: 8px;
-  background: #1d4ed8;
-  color: white;
+  background: var(--color-primary-hover);
+  color: var(--color-text-on-brand);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
@@ -92,7 +92,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  color: #475569;
+  color: var(--color-text-secondary);
   font-size: 0.85rem;
 }
 
@@ -116,7 +116,7 @@
   justify-content: space-between;
   gap: 4px 12px;
   padding: 8px 0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
   overflow-wrap: anywhere;
 }
 
@@ -133,7 +133,7 @@
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .tile {
   padding: 10px;
   border-radius: 12px;
-  background: #f1f5f9;
+  background: var(--color-surface-muted);
 }
 
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .tile strong {
@@ -145,7 +145,7 @@
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) progress {
   width: 100%;
   height: 8px;
-  accent-color: #2a78d6;
+  accent-color: var(--color-accent);
 }
 
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) .scroll {
@@ -162,7 +162,7 @@
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) th,
 :where(.page-diary, .page-progress, .page-kitchen, .page-profile) td {
   padding: 6px 8px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid var(--color-border);
   text-align: left;
 }
 

@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { logoutUser } from "../../api/authApi";
 import { useUser } from "../../hooks/useUser";
 import { useState } from "react";
+import ThemeSwitch from "./ThemeSwitch";
 import "../../styles/Sidebar.css";
 
 const LINKS = [
@@ -45,6 +46,7 @@ function Sidebar() {
           {name.slice(0, 2)}
         </span>
         {name}
+        <ThemeSwitch />
         <button type="button" className="main-default sign-out" onClick={signOut}>
           Sign out
         </button>

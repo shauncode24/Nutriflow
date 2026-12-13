@@ -11,52 +11,27 @@
   align-items: flex-start;
   justify-content: flex-start;
   position: relative;
-  background: #002b82;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 43, 130, 1) 0%,
-    rgba(0, 63, 189, 1) 50%,
-    rgba(0, 78, 235, 1) 100%
-  );
-  /* background-size: 200% 200%; Allows space for movement */
-  /* animation: gradientFlow 4s ease-in-out infinite; */
-}
-
-@keyframes gradientFlow {
-  0% {
-    background: linear-gradient(90deg, #0046ad 0%, #3665ff 50%, #0046ad 100%);
-  }
-  50% {
-    background: linear-gradient(
-      90deg,
-      #0046ad 0%,
-      #3665ff 70%,
-      /* expand the light section */ #0046ad 100%
-    );
-  }
-  100% {
-    background: linear-gradient(90deg, #0046ad 0%, #3665ff 50%, #0046ad 100%);
-  }
+  background: var(--gradient-brand);
 }
 
 :where(.page-landing) .top-left {
   height: 500px;
   width: 70vw;
-  background-color: white;
+  background-color: var(--color-surface);
 }
 
 :where(.page-landing) .landing-header {
   width: 100%;
   height: 70px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--color-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 40px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 40px var(--color-shadow);
   flex-direction: row;
   justify-content: space-between;
   padding: 0px 50px;
   font-size: 1.5rem;
-  color: white;
+  color: var(--color-text-on-brand);
   font-weight: 500;
 }
 
@@ -64,12 +39,12 @@
   height: auto;
   width: 100px;
   border: none;
-  background-color: rgba(255, 255, 255, 0.3);
-  color: white;
+  background-color: var(--color-glass);
+  color: var(--color-text-on-brand);
   backdrop-filter: blur(12px);
   border-radius: 50px;
-  box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);
-  font-family: "Outfit";
+  box-shadow: 0px 0px 15px var(--color-shadow);
+  font-family: var(--font-body);
   font-size: 0.9rem;
   cursor: pointer;
   transition: 0.5s all ease;
@@ -77,9 +52,9 @@
 }
 
 :where(.page-landing) .header-button:hover {
-  background-color: rgb(255, 255, 255, 0.9);
-  box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.4);
-  color: black;
+  background-color: var(--color-glass-strong);
+  box-shadow: 0px 0px 15px var(--color-glass-border);
+  color: var(--color-brand);
 }
 
 :where(.page-landing) .landing-herosection {
@@ -101,7 +76,7 @@
   align-items: flex-start;
   padding: 0px 100px;
   gap: 30px;
-  color: white;
+  color: var(--color-text-on-brand);
 }
 
 :where(.page-landing) .herosection-text-1 {
@@ -119,13 +94,13 @@
 :where(.page-landing) .herosection-button {
   width: 50%;
   border: none;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--color-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   padding: 20px 30px;
   border-radius: 30px;
-  font-family: "Outfit";
-  color: rgb(220, 220, 220);
+  font-family: var(--font-body);
+  color: var(--color-text-on-brand-muted);
   font-size: 1.2rem;
   cursor: pointer;
   transition: 0.5s all ease;
@@ -134,18 +109,18 @@
 }
 
 :where(.page-landing) .herosection-button:hover {
-  background-color: rgb(255, 255, 255, 0.9);
-  box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.4);
-  color: black;
+  background-color: var(--color-glass-strong);
+  box-shadow: 0px 0px 15px var(--color-glass-border);
+  color: var(--color-brand);
 }
 
 :where(.page-landing) .herosection-image {
   height: 400px;
   width: 40%;
-  background-color: #f7f7f7;
+  background-color: var(--color-glass);
   margin-right: 100px;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: var(--color-glass);
+  box-shadow: 0 8px 32px var(--color-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 20px;
@@ -158,7 +133,7 @@
   justify-content: flex-start;
   gap: 50px;
   margin-bottom: 100px;
-  color: white;
+  color: var(--color-text-on-brand);
 }
 
 :where(.page-landing) .features-header {
@@ -185,8 +160,8 @@
 :where(.page-landing) .feature {
   height: 350px;
   width: 350px;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: var(--color-glass);
+  box-shadow: 0 8px 32px var(--color-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   justify-content: flex-start;
@@ -210,7 +185,7 @@
 :where(.page-landing) .img-container {
   height: 60px;
   width: 60px;
-  background-color: #f7f7f7;
+  background-color: var(--color-media);
   border-radius: 50%;
   padding: 10px;
 }
@@ -224,11 +199,11 @@
 :where(.page-landing) .landing-footer {
   height: 200px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: var(--color-glass);
+  box-shadow: 0 8px 32px var(--color-shadow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: white;
+  color: var(--color-text-on-brand);
   font-weight: 300;
   letter-spacing: 1px;
 }
@@ -390,5 +365,18 @@
 @media (max-width: 1024px) {
   :where(.page-landing) .herosection-text-2 br {
     display: none;
+  }
+}
+
+:where(.page-landing) .header-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  :where(.page-landing) .header-actions .header-button {
+    width: 96px;
   }
 }

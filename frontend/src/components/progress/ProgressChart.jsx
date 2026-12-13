@@ -13,9 +13,9 @@ import {
 import { parseDate, shortDate } from "../../utils/dates";
 
 // One series per chart, so it needs no legend: the heading names it.
-const SERIES = "#2a78d6";
-const INK = "#52514e";
-const GRID = "#e1e0d9";
+const SERIES = "var(--color-chart-series)";
+const INK = "var(--color-chart-axis)";
+const GRID = "var(--color-chart-grid)";
 
 const format = (time) => shortDate(new Date(time));
 

@@ -1,31 +1,4 @@
-/* The only rules that reach every page. Page stylesheets are scoped to their .page-* class. */
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  width: 100%;
-  font-family: "Outfit", sans-serif;
-  /* clip, not hidden: hidden would stop the navigation from sticking. */
-  overflow-x: clip;
-}
-
-p {
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* Keyboard users need to see where they are, including on controls that remove their outline. */
-:focus-visible {
-  outline: 3px solid #f59e0b !important;
-  outline-offset: 2px;
-}
-
+/* Shared pieces that reach every page. Page stylesheets are scoped to their .page-* class. */
 /* Lets descendant selectors match without adding a box to the layout. */
 .page {
   display: contents;
@@ -42,7 +15,7 @@ button.muscle-remove {
   display: flex;
   padding: 2px;
   background: none;
-  color: red;
+  color: var(--color-danger);
   cursor: pointer;
 }
 
@@ -53,33 +26,33 @@ button.delete-icon {
 .page-message {
   padding: 40px 20px;
   text-align: center;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
 }
 
 .error-text {
-  color: #b91c1c;
-  background: #fee2e2;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
   border-radius: 8px;
   padding: 6px 12px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.9rem;
   text-align: center;
 }
 
 .success-text {
-  color: #166534;
-  background: #dcfce7;
+  color: var(--color-success);
+  background: var(--color-success-soft);
   border-radius: 8px;
   padding: 6px 12px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.9rem;
   text-align: center;
 }
 
 .info-text {
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.85rem;
-  color: #475569;
+  color: var(--color-text-secondary);
 }
 
 .nav-option {
@@ -102,7 +75,7 @@ button.delete-icon {
   flex-wrap: wrap;
   gap: 5px;
   width: 100%;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
 }
 
 .food-form .quantity-input {
@@ -131,10 +104,10 @@ button.delete-icon {
   padding: 4px;
   list-style: none;
   text-align: left;
-  background: white;
-  border: 1px solid #cbd5e1;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px var(--color-shadow);
 }
 
 .suggestions li {
@@ -142,12 +115,12 @@ button.delete-icon {
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.9rem;
-  color: #111827;
+  color: var(--color-text);
 }
 
 .suggestions li[aria-selected="true"],
 .suggestions li:hover {
-  background: #dbeafe;
+  background: var(--color-selected);
 }
 
 .estimated-tag {
@@ -155,8 +128,8 @@ button.delete-icon {
   margin-left: 6px;
   padding: 0 6px;
   border-radius: 6px;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
   font-size: 0.7rem;
   text-transform: none;
 }
@@ -166,8 +139,8 @@ button.delete-icon {
   margin-left: 6px;
   padding: 0 6px;
   border-radius: 6px;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--color-selected);
+  color: var(--color-accent);
   font-size: 0.7rem;
   text-transform: none;
 }
@@ -178,14 +151,14 @@ button.delete-icon {
   gap: 5px;
   width: 100%;
   margin-top: 5px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
 }
 
 .meal-picker select {
   flex: 1;
   min-width: 140px;
   padding: 6px 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
@@ -199,7 +172,7 @@ button.delete-icon {
   background: none;
   padding: 0;
   margin-left: 6px;
-  color: #2563eb;
+  color: var(--color-accent);
   text-decoration: underline;
   cursor: pointer;
   font: inherit;
@@ -227,4 +200,14 @@ button.delete-icon {
   align-items: center;
   gap: 20px;
   width: 100%;
+}
+
+.theme-switch {
+  flex-shrink: 0;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  cursor: pointer;
 }

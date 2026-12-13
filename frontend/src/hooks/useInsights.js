@@ -51,14 +51,14 @@ export const getColor = (rating) => {
   switch (value) {
     case "red":
     case "high":
-      return "red";
+      return "var(--color-danger)";
     case "yellow":
     case "medium":
-      return "yellow";
+      return "var(--color-caution)";
     case "green":
     case "low":
-      return "green";
+      return "var(--color-success)";
     default:
-      return "gray";
+      return "var(--color-track)";
   }
 };

@@ -10,27 +10,7 @@
   width: 100%;
   padding: 0;
   margin: 0;
-  background: linear-gradient(
-    135deg,
-    #2563eb 0%,
-    /* darker blue-600 */ #2776f7 35%,
-    /* blue-500 */ #4b9afb 75%,
-    /* blue-400 */ #6db1ff 100% /* blue-300 */
-  );
-  background-size: 400% 400%;
-  animation: gradientMove 10s ease infinite;
-}
-
-@keyframes gradientMove {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  background: var(--gradient-brand);
 }
 
 :where(.page-diet) .plan-body {
@@ -62,20 +42,17 @@
 :where(.page-diet) .plan-header {
   height: 150px;
   width: 100%;
-  /* background: linear-gradient(to right, #d6edbc 0%, #c5e58f 15%, #b0ea72 35%, #b0ea72 65%, #c5e58f 90%, #d6edbc 100%); */
-  /* background: linear-gradient(to right, #B5E48C , #99D98C); */
-  /* background-color: #eafce9; */
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   gap: 5%;
 }
 
 :where(.page-diet) .plan-header-title {
   height: 50%;
   width: 100%;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
   font-size: 3rem;
   font-weight: 600;
-  text-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  text-shadow: 0px 2px 5px var(--color-shadow);
 }
 
 :where(.page-diet) .plan-header-subtitle {
@@ -83,7 +60,7 @@
   width: 100%;
   font-size: 1.2rem;
   font-weight: 300;
-  color: #ffffff;
+  color: var(--color-text-on-brand);
 }
 
 :where(.page-diet) .plan-main-section {
@@ -92,20 +69,21 @@
   justify-content: flex-start;
   padding: 0px 50px;
   margin-top: 30px;
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--color-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.09);
+  box-shadow: 0px 0px 10px var(--color-shadow);
   /* border-bottom: 1px solid black; */
   margin-bottom: 50px;
   border-radius: 15px;
 }
 
 :where(.page-diet) .plan-main-section-header {
+  color: var(--color-text-on-brand);
   width: 100%;
   height: 25%;
   flex-direction: row;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   justify-content: flex-start;
 }
 
@@ -126,15 +104,14 @@
 :where(.page-diet) .plan-main-section-button {
   width: 80%;
   height: 50%;
-  background-color: #2563eb;
+  background-color: var(--color-primary);
   border: none;
-  /* border: 1px solid #208d36; */
   border-radius: 15px;
   flex-direction: row;
   justify-content: center;
   padding: 0px 20px;
-  font-family: "Outfit", sans-serif;
-  color: white;
+  font-family: var(--font-body);
+  color: var(--color-text-on-brand);
   font-size: 1.2rem;
   font-weight: 500;
   cursor: pointer;
@@ -143,8 +120,8 @@
 
 :where(.page-diet) .plan-main-section-button:hover {
   transform: scale(1.04);
-  background-color: #1d4ed8;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  background-color: var(--color-primary-hover);
+  box-shadow: 0px 0px 10px var(--color-shadow);
 }
 
 :where(.page-diet) .plan-main-section-button svg {
@@ -164,20 +141,20 @@
 :where(.page-diet) .plans-div {
   width: 1200px;
   height: 98%;
-  background-color: #f8fbff;
+  background-color: var(--color-surface);
   border-radius: 15px;
-  border: 1px solid #ffffff;
+  border: 1px solid var(--color-border);
   justify-content: flex-start;
   padding: 10px 20px;
   gap: 10px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   flex: 0 0 auto;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-accent) 15%, transparent);
 }
 
 :where(.page-diet) .plans-div:hover {
-  border: 1px solid #0073ff;
+  border: 1px solid var(--color-accent);
 }
 
 :where(.page-diet) .plans-header {
@@ -201,13 +178,13 @@
   font-size: 1.6rem;
   letter-spacing: 0.5px;
   gap: 5px;
-  color: #1e3a8a;
+  color: var(--color-text);
   font-weight: 500;
 }
 
 :where(.page-diet) .subheading-main-meal {
   font-size: 0.9rem;
-  color: #64748b;
+  color: var(--color-text-muted);
   font-weight: 300;
 }
 
@@ -224,10 +201,10 @@
 :where(.page-diet) .plans-header-status {
   height: 50%;
   width: fit-content;
-  background-color: #bfdbfe;
+  background-color: var(--color-selected);
   padding: 0px 10px;
   border-radius: 15px;
-  color: #1e40af;
+  color: var(--color-accent);
   font-weight: 300;
   font-size: 0.8rem;
 }
@@ -265,49 +242,49 @@
 :where(.page-diet) .plans-header-right-icons-1 {
   width: 40%;
   height: 100%;
-  background-color: #e6f8f0;
-  color: #429a63;
+  background-color: var(--color-success-soft);
+  color: var(--color-success);
 }
 
 :where(.page-diet) .plans-header-right-icons-1:hover {
-  background-color: #bbf7d0;
+  background-color: var(--color-success-soft);
 }
 
 :where(.page-diet) .plans-header-right-icons-2 {
   width: 10%;
   height: 100%;
-  background-color: #fcfaea;
-  color: #c09146;
+  background-color: var(--color-warning-soft);
+  color: var(--color-warning);
 }
 
 :where(.page-diet) .plans-header-right-icons-2:hover {
-  background-color: #fef9c3;
+  background-color: var(--color-warning-soft);
 }
 
 :where(.page-diet) .plans-header-right-icons-3 {
   width: 5%;
   height: 100%;
-  background-color: #fce9eb;
-  color: #b91c1c;
+  background-color: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 :where(.page-diet) .plans-header-right-icons-3:hover {
-  background-color: #fee2e2;
+  background-color: var(--color-danger-soft);
 }
 
 :where(.page-diet) .plans-header-right-icons-4 {
   width: 40%;
   height: 100%;
-  background-color: #ebedfc;
-  color: #3663dd;
+  background-color: var(--color-selected);
+  color: var(--color-accent);
 }
 
 :where(.page-diet) .plans-header-right-icons-1 a {
-  color: #429a63;
+  color: var(--color-success);
 }
 
 :where(.page-diet) .plans-header-right-icons-4:hover {
-  background-color: #dbeafe;
+  background-color: var(--color-selected);
 }
 
 :where(.page-diet) .plans-body {
@@ -326,39 +303,39 @@
 }
 
 :where(.page-diet) .cal {
-  background-color: #f1ebfa;
+  background-color: color-mix(in srgb, var(--color-calories) 10%, var(--color-surface));
 }
 
 :where(.page-diet) .left-cal {
-  color: #9f4aec;
+  color: var(--color-calories);
 }
 
 :where(.page-diet) .right-cal {
-  color: #6b21a8;
+  color: var(--color-calories);
 }
 
 :where(.page-diet) .prot {
-  background-color: #e9f1fc;
+  background-color: color-mix(in srgb, var(--color-protein) 10%, var(--color-surface));
 }
 
 :where(.page-diet) .left-prot {
-  color: #0ea5e9;
+  color: var(--color-protein);
 }
 
 :where(.page-diet) .right-prot {
-  color: #1e40af;
+  color: var(--color-accent);
 }
 
 :where(.page-diet) .carbs {
-  background-color: #fef3e9;
+  background-color: color-mix(in srgb, var(--color-carbs) 10%, var(--color-surface));
 }
 
 :where(.page-diet) .left-carbs {
-  color: #f97316;
+  color: var(--color-carbs);
 }
 
 :where(.page-diet) .right-carbs {
-  color: #a74d2f;
+  color: var(--color-carbs);
 }
 
 :where(.page-diet) .target-nuts-left {
@@ -381,22 +358,22 @@
 :where(.page-diet) .new-plan-div {
   height: 900px;
   width: 75%;
-  background-color: #f5f5fa;
-  border: 2px solid #e7e7f0;
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-border);
   border-radius: 30px;
   justify-content: flex-start;
   padding: 0px 30px 20px 30px;
   gap: 40px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 8px 32px var(--color-shadow);
 }
 
 :where(.page-diet) .new-plan-title {
   width: 100%;
   height: 13%;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 2rem;
   font-weight: 500;
-  border-bottom: 1px solid #d4d4d4;
+  border-bottom: 1px solid var(--color-border);
   align-items: flex-start;
 }
 
@@ -407,14 +384,14 @@
   outline: none;
   padding: 8px 12px;
   background-color: transparent;
-  border-bottom: 1px solid #909090;
-  font-family: "Outfit", sans-serif;
+  border-bottom: 1px solid var(--color-border-strong);
+  font-family: var(--font-body);
   font-size: 1.2rem;
   letter-spacing: 1px;
 }
 
 :where(.page-diet) .plan-name:focus {
-  color: black;
+  color: var(--color-text);
 }
 
 /* .new-plan-days-div {
@@ -427,15 +404,15 @@
 :where(.page-diet) .new-plan-day-div {
   width: calc(100% / 7);
   height: 100%;
-  font-family: "Outfit", sans-serif;
-  border: 2px solid #d9d9e2;
+  font-family: var(--font-body);
+  border: 2px solid var(--color-border);
   border-radius: 30px;
   transition: all 0.5s;
   cursor: pointer;
 }
 
 :where(.page-diet) .new-plan-day-div:hover {
-  border: 2px solid #a4a4e7;
+  border: 2px solid var(--color-border-strong);
 }
 
 :where(.page-diet) .new-plan-divisions {
@@ -451,12 +428,12 @@
 :where(.page-diet) .plan-divisions {
   height: 100%;
   width: 100%;
-  background-color: #f8f9fa;
+  background-color: var(--color-surface-muted);
   justify-content: flex-start;
   padding: 10px;
   /* gap: 10px; */
   border-radius: 13px;
-  border: 1px solid #d8dcdf;
+  border: 1px solid var(--color-border);
 }
 
 :where(.page-diet) .plan-upper {
@@ -470,15 +447,17 @@
 :where(.page-diet) .plan-divisions-image {
   width: 25px;
   height: 25px;
+  background: var(--color-media);
+  border-radius: var(--radius-sm);
 }
 
 :where(.page-diet) .plan-divisions-title {
   width: 93%;
   height: 100%;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 1rem;
   font-weight: 300;
-  color: black;
+  color: var(--color-text);
   align-items: flex-start;
 }
 
@@ -486,14 +465,14 @@
   flex-direction: row;
   width: 100%;
   height: 16%;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   gap: 5px;
 }
 
 :where(.page-diet) .quantity-input {
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   width: 25%;
 }
 
@@ -501,47 +480,46 @@
   width: 100%;
   border: none;
   padding-left: 10px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   outline: none;
   font-weight: 300px;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
 }
 
 :where(.page-diet) .unit-select {
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   width: fit-content;
 }
 
 :where(.page-diet) .submit {
   padding: 8px 14px;
   border: none;
-  background-color: #2f80ed;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-text-on-brand);
   font-weight: 500;
   border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   outline: none;
 }
 
 :where(.page-diet) .submit:hover {
-  background-color: #1a65cc;
+  background-color: var(--color-primary-hover);
 }
 
 :where(.page-diet) .plan-divisions-display-div {
   /* flex-direction: row; */
   width: 100%;
   height: 250px;
-  border: 2px dashed #bdc3c7;
+  border: 2px dashed var(--color-border-strong);
   border-radius: 13px;
   align-content: flex-start;
   justify-content: flex-start;
-  /* background-color: #1E40AF; */
   padding: 15px;
   overflow-y: auto;
 }
@@ -552,12 +530,13 @@
   padding: 0;
   margin: 0;
   height: fit-content;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
 }
 
 :where(.page-diet) .food-item {
+  border: 1px solid var(--color-border);
   width: 100%;
-  background-color: #d9f0ff;
+  background-color: var(--color-selected);
   margin-bottom: 7px;
   border-radius: 10px;
   padding: 5px 10px;
@@ -571,7 +550,6 @@
 :where(.page-diet) .food-li {
   width: 100%;
   height: 50%;
-  /* background-color: #15803d; */
   flex-direction: row;
   justify-content: space-between;
   padding: 5px 0px;
@@ -589,7 +567,7 @@
 :where(.page-diet) .food-user-qty {
   margin-right: 10px;
   font-size: 0.9rem;
-  color: #686868;
+  color: var(--color-text-secondary);
 }
 
 :where(.page-diet) .edit-btn {
@@ -614,26 +592,26 @@
   padding: 2px 0px;
   font-size: 0.8rem;
   font-weight: 300;
-  color: #555555;
+  color: var(--color-text-secondary);
 }
 
 :where(.page-diet) .inner-text {
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   font-size: 0.8rem;
-  color: #95a5a6;
+  color: var(--color-text-muted);
 }
 
 :where(.page-diet) .daily-summary-div {
   height: 250px;
   width: 75%;
-  background-color: #f5f5fa;
-  border: 2px solid #e7e7f0;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-border);
+  box-shadow: 0 8px 32px var(--color-shadow);
   border-radius: 30px;
   justify-content: flex-start;
   padding: 20px;
   gap: 15px;
-  font-family: "Outfit", sans-serif;
+  font-family: var(--font-body);
   margin-bottom: 20px;
 }
 
@@ -667,11 +645,10 @@
 :where(.page-diet) .daily-summary-body-div {
   width: 24%;
   height: 100%;
-  background-color: #f8f9fa;
+  background-color: var(--color-surface-muted);
   border-radius: 13px;
-  /* border: 1px solid #d8dcdf; */
   gap: 10px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 14px var(--color-shadow);
   transition: all 0.3s ease;
 }
 
@@ -705,24 +682,25 @@
   height: 100%;
   border-radius: 13px;
   border: none;
-  font-family: "Outfit", sans-serif;
-  background-color: #d1d9ff;
+  font-family: var(--font-body);
+  background-color: var(--color-surface-muted);
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.5s ease;
+  color: var(--color-text);
 }
 
 :where(.page-diet) .final-submit {
-  background-color: #a99df0;
-  color: white;
+  background-color: var(--color-primary);
+  color: var(--color-text-on-brand);
 }
 
 :where(.page-diet) .daily-summary-footer-btn:hover {
-  background-color: #c1c8f9;
+  background-color: var(--color-selected);
 }
 
 :where(.page-diet) .final-submit:hover {
-  background-color: #8c85e0;
+  background-color: var(--color-primary-hover);
 }
 
 @media (max-width: 1400px) {
