@@ -194,7 +194,7 @@ The `foods` table grows as people use it: look in the database first, ask Gemini
 4. Confident match: return it. Otherwise call Gemini with a response schema, using the `@google/genai` client (set up here and reused by insights).
 5. Validate, save, and return the food in the same shape as any search result. The screen shows "Searching…" throughout, and the user confirms the food and quantity as usual.
 
-**What Gemini returns:** `is_food`, canonical name, aliases (English and local), per-100g kcal, protein, carbs, fat and fibre, serving unit and serving grams. The server calculates the per-serving values itself. One dish per request; splitting "2 roti and dal" is Phase 5.
+**What Gemini returns:** `is_food`, canonical name, aliases (English and local), per-100g kcal, protein, carbs, fat and fibre, serving unit and serving grams. The server calculates the per-serving values itself. One dish per request; splitting "2 roti and dal" is future scope (Phase 5).
 
 **Validate before saving.** Reject, and save nothing, when:
 - `is_food` is false, or a required value is missing;
@@ -257,28 +257,33 @@ The `foods` table grows as people use it: look in the database first, ask Gemini
 
 ## Phase 5: Features that set NutriFlow apart
 
-### First: the daily loop
-| Feature | Value |
-|---|---|
-| Profile and targets | Calorie and macro goals from age, height, weight, activity and goal (Mifflin–St Jeor) |
-| Food diary | Log what was actually eaten, copy from a plan, see target against actual |
-| Progress | Weight, calories, training volume and personal records over time |
+### To do
 
-### Then: what makes it different
-| Feature | Value |
-|---|---|
-| **Complete my plate** | Suggests real Indian dishes that fill today's remaining protein, fibre or iron |
-| **Training-aware targets** | Leg day and rest day get different targets from your own workout plan |
-| **Desi swaps** | "Fewer calories, same meal slot": compares a dish with similar ones |
-| **Type it as you say it** | "2 roti, ek katori dal" becomes diary entries. Gemini splits the sentence and matches foods; numbers come from the database (missing foods go through 3.1a), and you confirm before saving |
-| **My katori** | Set your own bowl and roti sizes so portions match your kitchen |
-| **Diet filters** | Vegetarian, egg, vegan, Jain, fasting. Derived from recipe ingredients, then reviewed |
-| **Progressive overload coach** | Suggests the next weight or reps from logged sets |
+Listed in a suggested build order: each item can use the ones above it.
 
-### Later
-Weekly planner with grocery list, weekly review, installable offline app, photo logging, water and sleep tracking.
+- [ ] **Custom foods.** Each user can add their own foods with their nutrients (per serving or per 100 g). Private: only their owner can search, use, edit or delete them. They need an owner separate from `created_by`, because AI foods have a creator but are shared. Saved plans keep their nutrient snapshot.
+- [ ] **Saved meals (combos).** Name a set of foods with quantities, such as banana, peanuts, cashews and milk as "Milkshake", and add them all in one step. Items can include custom foods, and stay editable after adding. Private to each user.
+- [ ] **Profile and targets** (daily loop). Calorie and macro goals from age, height, weight, activity and goal (Mifflin–St Jeor).
+- [ ] **Food diary** (daily loop). Log what was actually eaten, copy from a plan or add a saved meal, and see target against actual.
+- [ ] **Progress** (daily loop). Weight, calories, training volume and personal records over time.
+- [ ] **My katori.** Set your own bowl and roti sizes so portions match your kitchen.
+- [ ] **Complete my plate.** Suggests real Indian dishes that fill today's remaining protein, fibre or iron. Needs targets and the diary; iron is not stored in `foods` yet.
 
 Keep food lookup behind one `foodService`, so another source (such as Fitterfly) can be added without changing screens.
+
+### Future scope
+
+Not planned yet.
+
+| Feature | Value |
+|---|---|
+| Training-aware targets | Leg day and rest day get different targets from your own workout plan |
+| Desi swaps | "Fewer calories, same meal slot": compares a dish with similar ones |
+| Type it as you say it | "2 roti, ek katori dal" becomes diary entries. Gemini splits the sentence and matches foods; numbers come from the database (missing foods go through 3.1a), and you confirm before saving |
+| Diet filters | Vegetarian, egg, vegan, Jain, fasting. Derived from recipe ingredients, then reviewed |
+| Progressive overload coach | Suggests the next weight or reps from logged sets |
+
+Also: weekly planner with grocery list, weekly review, installable offline app, photo logging, water and sleep tracking.
 
 ---
 
