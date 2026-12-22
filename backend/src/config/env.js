@@ -14,11 +14,17 @@ if (missing.length > 0) {
   );
   process.exit(1);
 }
+// A short secret can be guessed, and with it anyone's sign-in can be forged.
+if (Buffer.byteLength(process.env.JWT_SECRET) < 32) {
+  console.error("JWT_SECRET must be at least 32 bytes long.");
+  process.exit(1);
+}
 
 const geminiModel = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
 export const env = Object.freeze({
   isProduction: process.env.NODE_ENV === "production",
+  isTest: process.env.NODE_ENV === "test",
   // How many proxies sit in front of the app. Rate limits need the caller's own address.
   trustProxy: Number(process.env.TRUST_PROXY) || 0,
   port: Number(process.env.PORT) || 5000,
