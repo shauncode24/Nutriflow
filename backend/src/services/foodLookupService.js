@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import pool from "../config/db.js";
 import { HttpError } from "../config/httpError.js";
-import { addUserAlias, findByNames, findConfidentMatch, normalise, toPublicFood } from "./foodService.js";
+import { addUserAlias, findByNames, findConfidentMatch, hasReported, normalise, toPublicFood } from "./foodService.js";
 import { getPortions, withPortion } from "./portions.js";
 import { generateJson } from "./geminiClient.js";
 
@@ -123,11 +123,12 @@ export async function resolveFood(userId, text) {
 
   // Exactly this name, but reported as wrong: do not ask again.
   const known = await findByNames([query]);
-  if (known?.reported_at) throw notFound();
+  if (known && (known.reported_at || (await hasReported(userId, known.id)))) throw notFound();
 
   const history = await pool.query(
     `SELECT
-       EXISTS (SELECT 1 FROM food_lookups WHERE query = $2 AND outcome = 'rejected') AS rejected,
+       EXISTS (SELECT 1 FROM food_lookups WHERE query = $2 AND outcome = 'rejected'
+         AND created_at > now() - interval '7 days') AS rejected,
        (SELECT count(*)::int FROM food_lookups WHERE user_id = $1 AND created_at > now() - interval '1 day') AS used`,
     [userId, query]
   );
@@ -157,8 +158,8 @@ export async function resolveFood(userId, text) {
     await save(userId, checked.data);
     food = await findByNames(names);
   }
-  await addUserAlias(food.id, query);
+  await addUserAlias(userId, food.id, query);
   await finish(lookup, "found", { foodId: food.id });
-  if (food.reported_at) throw notFound();
+  if (food.reported_at || (await hasReported(userId, food.id))) throw notFound();
   return toPublicFood(withPortion(food, await getPortions(userId)));
 }

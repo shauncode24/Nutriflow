@@ -10,7 +10,15 @@ const COLUMNS = `id, name, serving_unit, serving_grams, serving_kcal, serving_pr
 // Shared foods, and the ones belonging to the user in this parameter.
 const visibleTo = (parameter) => `(owner_id IS NULL OR owner_id = ${parameter})`;
 // The importer's names, plus wording people have used since.
-const ALL_NAMES = "(search_text || ' | ' || array_to_string(user_aliases, ' | '))";
+const ALL_NAMES = "(search_text || ' | ' || array_to_string(known_aliases, ' | '))";
+// The foods table, with known_aliases: the shared wording and this user's own.
+const foodsKnownTo = (parameter) => `(SELECT f.*, f.user_aliases || ARRAY(SELECT a.alias FROM user_food_aliases a
+  WHERE a.food_id = f.id AND a.user_id = ${parameter}) AS known_aliases FROM foods f) AS foods`;
+const notReportedBy = (parameter) =>
+  `NOT EXISTS (SELECT 1 FROM food_reports r WHERE r.food_id = foods.id AND r.user_id = ${parameter})`;
+
+// A food is hidden from everyone once this many people have reported it.
+export const REPORTS_TO_HIDE = 3;
 
 // What the browser sees. Where a food came from stays on the server.
 export const toPublicFood = (row) => {
@@ -55,14 +63,14 @@ export async function searchFoods(userId, query, limit = 10) {
 
   const { rows } = await pool.query(
     `SELECT ${COLUMNS}
-     FROM foods
+     FROM ${foodsKnownTo("$4")}
      -- 0.4 is loose enough to forgive a typo such as "panner".
-     WHERE reported_at IS NULL AND ${visibleTo("$4")}
+     WHERE reported_at IS NULL AND ${notReportedBy("$4")} AND ${visibleTo("$4")}
        AND (${ALL_NAMES} LIKE '%' || $2 || '%' OR word_similarity($1, ${ALL_NAMES}) >= 0.4)
      ORDER BY
        (owner_id IS NOT NULL AND lower(name) = $1) DESC,
        ($1 = ANY(top_aliases)) DESC,
-       ($1 = ANY(aliases || user_aliases) OR $1 = lower(name)) DESC,
+       ($1 = ANY(aliases || known_aliases) OR $1 = lower(name)) DESC,
        (owner_id IS NOT NULL) DESC,
        (status = 'verified') DESC,
        EXISTS (SELECT 1 FROM unnest(aliases) a WHERE a LIKE $2 || ' %') DESC,
@@ -85,16 +93,16 @@ export async function findConfidentMatch(userId, query) {
 
   const { rows } = await pool.query(
     `SELECT ${COLUMNS}
-     FROM foods
-     WHERE reported_at IS NULL AND ${visibleTo("$3")} AND (
-       lower(name) = $1 OR $1 = ANY(aliases || top_aliases || user_aliases)
+     FROM ${foodsKnownTo("$3")}
+     WHERE reported_at IS NULL AND ${notReportedBy("$3")} AND ${visibleTo("$3")} AND (
+       lower(name) = $1 OR $1 = ANY(aliases || top_aliases || known_aliases)
        OR (SELECT bool_and(' ' || regexp_replace(lower(${ALL_NAMES}), '[^[:alnum:]]+', ' ', 'g') || ' ' LIKE '% ' || w || ' %')
            FROM unnest($2::text[]) w)
      )
      ORDER BY
        (owner_id IS NOT NULL AND lower(name) = $1) DESC,
        ($1 = ANY(top_aliases)) DESC,
-       ($1 = ANY(aliases || user_aliases) OR $1 = lower(name)) DESC,
+       ($1 = ANY(aliases || known_aliases) OR $1 = lower(name)) DESC,
        (owner_id IS NOT NULL) DESC,
        (status = 'verified') DESC,
        length(name),
@@ -118,12 +126,45 @@ export async function findByNames(names) {
   return rows[0] ?? null;
 }
 
-export async function addUserAlias(foodId, alias) {
+// Remembered for this user. It becomes shared once a second person has used the same wording.
+export async function addUserAlias(userId, foodId, alias) {
+  await pool.query(
+    `INSERT INTO user_food_aliases (user_id, food_id, alias)
+     SELECT $1, id, $3::text FROM foods
+     WHERE id = $2 AND lower(name) <> $3::text AND NOT ($3::text = ANY(aliases || top_aliases || user_aliases))
+     ON CONFLICT DO NOTHING`,
+    [userId, foodId, alias]
+  );
   await pool.query(
     `UPDATE foods SET user_aliases = user_aliases || $2::text
-     WHERE id = $1 AND lower(name) <> $2 AND NOT ($2 = ANY(aliases || top_aliases || user_aliases))`,
+     WHERE id = $1 AND NOT ($2::text = ANY(user_aliases))
+       AND (SELECT count(*) FROM user_food_aliases WHERE food_id = $1 AND alias = $2::text) >= 2`,
     [foodId, alias]
   );
+}
+
+export async function hasReported(userId, foodId) {
+  const { rowCount } = await pool.query("SELECT 1 FROM food_reports WHERE user_id = $1 AND food_id = $2", [
+    userId,
+    foodId,
+  ]);
+  return rowCount > 0;
+}
+
+// Only shared estimates can be reported. Returns false for any other food.
+export async function reportFood(userId, foodId) {
+  const food = await pool.query("SELECT 1 FROM foods WHERE id = $1 AND is_estimated AND owner_id IS NULL", [foodId]);
+  if (food.rowCount === 0) return false;
+  await pool.query("INSERT INTO food_reports (food_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING", [
+    foodId,
+    userId,
+  ]);
+  await pool.query(
+    `UPDATE foods SET reported_at = now(), reported_by = $2
+     WHERE id = $1 AND reported_at IS NULL AND (SELECT count(*) FROM food_reports WHERE food_id = $1) >= $3`,
+    [foodId, userId, REPORTS_TO_HIDE]
+  );
+  return true;
 }
 
 // The foods with these IDs that this user may see, keyed by ID, in their own portion sizes.
@@ -144,10 +185,10 @@ const NOT_A_DISH = "infant|weaning|chutney|pickle|sauce|preserve|jam|stock|dress
 export async function dishesFor(userId) {
   const { rows } = await pool.query(
     `SELECT ${COLUMNS} FROM foods
-     WHERE source = 'INDB' AND status = 'verified' AND owner_id IS NULL AND reported_at IS NULL
+     WHERE source = 'INDB' AND status = 'verified' AND owner_id IS NULL AND reported_at IS NULL AND ${notReportedBy("$3")}
        AND serving_kcal IS NOT NULL AND lower(serving_unit) <> ALL($1) AND name !~* $2
        AND abs(4 * protein_100g + 4 * carbs_100g + 9 * fat_100g - kcal_100g) <= 0.2 * kcal_100g`,
-    [NOT_A_DISH_UNIT, `\\m(${NOT_A_DISH})`]
+    [NOT_A_DISH_UNIT, `\\m(${NOT_A_DISH})`, userId]
   );
   const portions = await getPortions(userId);
   return rows.map((row) => withPortion(row, portions));
