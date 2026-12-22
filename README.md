@@ -67,6 +67,7 @@ All are read from `.env` at the repository root.
 | `npm run db:migrate` | Applies new migrations |
 | `npm run db:import-foods` | Imports the foods. Safe to run again |
 | `npm run db:import-exercises` | Replaces the exercise catalogue with `db/seeds/exercises.json`. Safe to run again |
+| `npm run db:review-reports` | Lists reported foods; `-- --restore <id>` or `-- --hide <id>` decides |
 | `npm run gifs:check` | Lists the GIF file name for each exercise and which are missing |
 | `npm run db:check-backup` | Dumps the database and checks that it restores (needs Docker) |
 
@@ -114,13 +115,9 @@ pg_restore --dbname="<connection string>" --no-owner --no-privileges data/backup
 
 ## Data and accuracy
 
-- Recipes come from the Indian Nutrient Databank (INDB), and basic foods from USDA FoodData Central. INDB has no licence file: contact its authors before any public or commercial launch.
-- Values marked **Estimated** are approximate. These are deep-fried dishes (frying oil uptake is assumed to be 15%) and foods filled in by AI when the database has no match. Some mixed fried dishes still show high calories.
-- A food reported with **Looks wrong** is hidden from search. There is no review screen yet. To restore one:
-  ```sql
-  SELECT id, name, reported_at FROM foods WHERE reported_at IS NOT NULL;
-  UPDATE foods SET reported_at = NULL, reported_by = NULL WHERE id = <id>;
-  ```
+- Recipes come from the Indian Nutrient Databank (INDB), and basic foods from USDA FoodData Central.- Values marked **Estimated** are approximate. These are deep-fried dishes (frying oil uptake is assumed to be 15%) and foods filled in by AI when the database has no match. Some mixed fried dishes still show high calories.
+- A food reported with **Looks wrong** is hidden from that person at once, and from everyone after 3 people report it. Review them with `npm run db:review-reports`.
+- Deleting a workout hides it. The sets logged in it stay in progress and records.
 - Targets use the Mifflin–St Jeor formula with an activity factor (1.2 to 1.9). Losing weight takes off 500 kcal and gaining adds 300, never going below 1200 kcal (women) or 1500 kcal (men). Protein is 1.2 g/kg to maintain and 1.6 g/kg otherwise, fat 27% of calories, carbs the rest, fibre 14 g per 1000 kcal. Iron follows ICMR-NIN 2020 (19 mg for men, 29 mg for women; 19 mg for women over 50).
 - **Custom foods** are visible only to their owner. Plans and diary entries keep their own copy of the figures, so editing or deleting a food does not change them. Deleting one removes it from saved meals.
 - **My katori** sets the weight of servings measured in bowls and in rotis or chapatis. It applies from then on, not to food already saved.

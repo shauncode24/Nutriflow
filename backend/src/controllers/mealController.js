@@ -2,6 +2,7 @@ import pool from "../config/db.js";
 import { transaction } from "../config/transaction.js";
 import { listPlans, loadPlan, saveItems } from "../services/planService.js";
 
+export const MAX_PLANS = 100;
 const missing = (res) => res.status(404).json({ error: "Plan not found" });
 
 export const getPlans = async (req, res) => {
@@ -16,6 +17,10 @@ export const getPlan = async (req, res) => {
 
 export const createPlan = async (req, res) => {
   const { name, items } = req.valid.body;
+  const count = await pool.query("SELECT count(*)::int AS n FROM meal_plans WHERE user_id = $1", [req.userId]);
+  if (count.rows[0].n >= MAX_PLANS) {
+    return res.status(400).json({ error: `You can keep up to ${MAX_PLANS} plans. Delete one first.` });
+  }
   const planId = await transaction(async (client) => {
     const created = await client.query("INSERT INTO meal_plans (user_id, plan_name) VALUES ($1, $2) RETURNING id", [
       req.userId,

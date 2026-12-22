@@ -152,8 +152,6 @@ Source: <https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB->. Put `
 - `db/seeds/staples.csv`: about 50 basics missing from INDB (milk, curd, ghee, buttermilk, fruits, nuts, raw paneer), from USDA FoodData Central with the source ID recorded.
 - `db/seeds/aliases.csv`: chole, chana, phulka, chaas and similar.
 
-**Licence:** the INDB repository has no licence file, and a [request for app permission](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-/issues/3) had no reply when checked. Email the authors before any public or commercial launch. Show attribution in the app.
-
 **Done when:** counts match the local database; poori, samosa and masala vada show plausible values; searching "chole", "phulka", "dahi" and "poha" returns the right dish first; a second import changes nothing.
 
 ---
@@ -309,5 +307,5 @@ Write `README.md` last and test every command on a fresh clone. It must contain,
 6. **Environment variables:** name, purpose, required or optional, where to get it.
 7. **Scripts**, **project layout** and **tests**.
 8. **Deployment** steps.
-9. **Data and accuracy:** INDB and USDA attribution, licence status, which values are estimates (including, for developers, that missing foods are filled in by AI, and how to review reports), and that this is not medical advice.
+9. **Data and accuracy:** which values are estimates (including, for developers, that missing foods are filled in by AI, and how to review reports), and that this is not medical advice.
 10. **Troubleshooting:** slow first request (Neon waking), failed connection, missing environment value, empty food search.

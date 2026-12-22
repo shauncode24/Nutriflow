@@ -28,6 +28,19 @@ app.use(cors({ origin: env.appOrigin, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
+// One line a request: no query string, body or user, so nothing typed or secret is kept.
+if (!env.isTest) {
+  app.use("/api", (req, res, next) => {
+    const started = Date.now();
+    const path = req.originalUrl.split("?")[0];
+    res.on("finish", () => {
+      if (path === "/api/health") return;
+      console.log(`${new Date().toISOString()} ${req.method} ${path} ${res.statusCode} ${Date.now() - started}ms`);
+    });
+    next();
+  });
+}
+
 // For the host's health check. It leaves the database alone, so checks do not keep Neon awake.
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api", authRoutes, foodRoutes, mealRoutes, insightRoutes, workoutRoutes);

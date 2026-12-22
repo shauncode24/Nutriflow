@@ -17,7 +17,10 @@ const byUser = (req) => String(req.userId);
 export const loginLimit = limiter(15, 10, { skipSuccessfulRequests: true });
 export const registerLimit = limiter(60, 10);
 // These need requireAuth before them.
+// Only wrong passwords count, on changing a password or deleting an account.
+export const passwordLimit = limiter(15, 10, { skipSuccessfulRequests: true, keyGenerator: byUser });
 // The search runs while someone types, so it allows more.
+export const writeLimit = limiter(1, 60, { keyGenerator: byUser });
 export const searchLimit = limiter(1, 120, { keyGenerator: byUser });
 export const resolveLimit = limiter(1, 30, { keyGenerator: byUser });
 export const reportLimit = limiter(60, 10, { keyGenerator: byUser });
