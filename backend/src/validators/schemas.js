@@ -6,7 +6,8 @@ export const id = z.coerce.number().int().positive().max(MAX_ID);
 export const text = (max) => z.string().trim().min(1).max(max);
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const day = z.enum(DAYS);
-export const date = z.iso.date();
+// The format allows years the database refuses, such as 0000.
+export const date = z.iso.date().refine((value) => value >= "1900-01-01", "Enter a date after 1900.");
 export const mealType = z.enum(["Breakfast", "Lunch", "Dinner", "Snack"]);
 
 // Body parts the workout planner asks for.
@@ -41,6 +42,9 @@ export const credentials = {
       .refine((value) => Buffer.byteLength(value) <= 72, "Password is too long."),
   }),
 };
+
+export const passwordChange = z.object({ pass: credentials.login.shape.pass, newPass: credentials.register.shape.pass });
+export const accountDelete = z.object({ pass: credentials.login.shape.pass });
 
 export const foodSearch = z.object({ q: z.string().max(80).default("") });
 export const foodResolve = z.object({ text: text(80) });
@@ -85,6 +89,8 @@ const exercise = z.object({
     .nullish(),
 });
 
+const unique = (list) => [...new Set(list)];
+
 export const workout = z
   .object({
     workoutName: z.string().trim().min(1, "Enter a workout name.").max(100, "Workout name is too long."),
@@ -102,7 +108,15 @@ export const workout = z
         if (!used) return reject(`Add an exercise for ${muscle} on ${name}, or remove it.`);
       }
     }
-  });
+  })
+  // A day or body part listed twice would be saved twice.
+  .transform((value) => ({
+    ...value,
+    selectedDays: unique(value.selectedDays),
+    selectedMuscles: Object.fromEntries(
+      Object.entries(value.selectedMuscles).map(([name, muscles]) => [name, unique(muscles)])
+    ),
+  }));
 
 export const sessionParams = z.object({ session_id: id });
 export const sessionQuery = z.object({
